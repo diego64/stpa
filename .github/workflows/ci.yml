@@ -1,0 +1,122 @@
+# ==================================================================================================
+#  SPTA | CI — qualidade do código a cada push/PR: lint → testes (matriz) → SPTA.exe
+#  Lint        → ruff (padrão de código do pyproject.toml)
+#  Testes      → pytest em Windows (alvo real do .exe) e Linux, Python 3.10 a 3.13, com cobertura
+#  Executável  → PyInstaller no Windows (formato pasta: dist/SPTA) + teste de fumaça; a pasta
+#                fica nos artifacts por 14 dias
+#  Obs: também é chamado pelo release.yml (workflow_call), para o release usar o MESMO build.
+# ==================================================================================================
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+# Só leitura: o CI não publica nada no repositório.
+permissions:
+  contents: read
+
+# Um push novo no mesmo PR/branch cancela a execução anterior (economiza minutos).
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHONUTF8: "1"           # acentos nos nomes/logs iguais em Windows e Linux
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+
+jobs:
+  lint:
+    name: Lint (ruff)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: python -m pip install ruff
+      - run: python -m ruff check src tests --output-format github  # anota erros no PR
+
+  testes:
+    name: Testes (${{ matrix.os }}, Python ${{ matrix.python }})
+    needs: lint
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false       # mostra todas as combinações quebradas, não só a primeira
+      matrix:
+        os: [windows-latest]
+        python: ["3.10", "3.11", "3.12", "3.13"]
+        include:
+          # Linux: garante que as regras de negócio não dependem do Windows.
+          - os: ubuntu-latest
+            python: "3.12"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Instalar o projeto
+        run: python -m pip install -e ".[dev]"
+
+      - name: Testes (Windows)
+        if: runner.os == 'Windows'
+        run: python -m pytest -ra --junitxml=relatorio-testes.xml --cov --cov-report=term-missing:skip-covered --cov-report=xml
+
+      # No Linux não há monitor: xvfb cria um virtual para os testes da janela (Tkinter).
+      - name: Testes (Linux, com monitor virtual)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb
+          xvfb-run -a python -m pytest -ra --junitxml=relatorio-testes.xml --cov --cov-report=term-missing:skip-covered --cov-report=xml
+
+      - name: Publicar relatórios
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: testes-${{ matrix.os }}-py${{ matrix.python }}
+          path: |
+            relatorio-testes.xml
+            coverage.xml
+          retention-days: 7
+          if-no-files-found: ignore
+
+  executavel:
+    name: Gerar SPTA.exe
+    needs: testes
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: python -m pip install -e ".[dev]"
+      - run: python -m PyInstaller --clean --noconfirm SPTA.spec
+
+      # O .exe é de janela (sem console): Start-Process -Wait espera ele terminar.
+      - name: Teste de fumaça (modo linha de comando, pasta vazia)
+        shell: pwsh
+        run: |
+          $pasta = New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP 'vazio') -Force
+          $p = Start-Process -FilePath dist\SPTA\SPTA.exe -ArgumentList '--cli', "`"$pasta`"" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "SPTA.exe terminou com código $($p.ExitCode)" }
+          $mb = (Get-ChildItem dist\SPTA -Recurse -File | Measure-Object Length -Sum).Sum / 1MB
+          "SPTA OK (pasta dist\SPTA: $([math]::Round($mb, 1)) MB)" >> $env:GITHUB_STEP_SUMMARY
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: SPTA-windows
+          path: dist/SPTA/
+          retention-days: 14
+          if-no-files-found: error

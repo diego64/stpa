@@ -1,0 +1,60 @@
+# ==================================================================================================
+#  SPTA | Release — publica o SPTA (pasta compactada) numa Release do GitHub ao criar uma tag
+#  Gatilho     → git tag v1.2.0 && git push origin v1.2.0
+#  Conferência → a tag precisa ser igual a __version__ (src/spta/__init__.py)
+#  Publicação  → roda o CI inteiro (lint, testes, .exe) e anexa SPTA-windows.zip + SHA-256
+#                (a pasta SPTA com SPTA.exe + _internal: descompactar e usar a pasta inteira)
+#  Obs: o .exe publicado é exatamente o que passou nos testes (build único, sem recompilar).
+# ==================================================================================================
+name: Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+
+jobs:
+  versao:
+    name: Conferir versão
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Tag == __version__
+        run: |
+          versao=$(python3 -c "import re,pathlib; print(re.search(r'__version__ = \"([^\"]+)\"', pathlib.Path('src/spta/__init__.py').read_text(encoding='utf-8')).group(1))")
+          tag="${GITHUB_REF_NAME#v}"
+          if [ "$versao" != "$tag" ]; then
+            echo "::error::Tag v$tag diferente da versão do código ($versao). Atualize src/spta/__init__.py."
+            exit 1
+          fi
+
+  ci:
+    name: CI
+    needs: versao
+    uses: ./.github/workflows/ci.yml
+
+  publicar:
+    name: Publicar Release
+    needs: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write          # único job com escrita: cria a Release
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: SPTA-windows
+          path: SPTA
+      - name: Compactar a pasta e gerar SHA-256
+        run: |
+          zip -r -q SPTA-windows.zip SPTA
+          sha256sum SPTA-windows.zip > SPTA-windows.zip.sha256
+      - name: Criar Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" SPTA-windows.zip SPTA-windows.zip.sha256 \
+            --repo "$GITHUB_REPOSITORY" --title "SPTA $GITHUB_REF_NAME" --generate-notes

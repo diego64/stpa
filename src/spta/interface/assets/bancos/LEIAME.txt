@@ -1,0 +1,7 @@
+Logos dos bancos (opcional)
+
+Coloque aqui um PNG pequeno por banco (ate 20 x 20 px; para 150% de escala, 30 x 30 px),
+com o nome definido em spta/interface/identidade_bancos.py (IDENTIDADES, campo "logo"):
+  bb.png, itau.png, bradesco.png, caixa.png
+Sem o arquivo, o SPTA mostra as iniciais do banco num circulo da cor do banco.
+Use apenas imagens que a empresa tenha direito de usar.

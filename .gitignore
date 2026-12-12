@@ -1,0 +1,37 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.venv/
+build/
+dist/
+SPTA_log_*.csv
+
+# --- dados reais: nunca versionar (contas, CNPJ, empresa, extratos) ---------
+# extratos bancários e saídas do processamento
+*.RET
+*.ret
+*.ofx
+*.OFX
+*.pdf
+*.PDF
+*.xlsx
+*.csv
+*.zip
+# banco local do SPTA (cadastro de contas, padrão do cadastro, histórico)
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+spta_dados/
+# relatórios de cobertura e configurações locais do Claude Code
+.coverage
+htmlcov/
+.claude/settings.local.json
+.claude
+# variáveis de ambiente e segredos
+.env
+.env.*

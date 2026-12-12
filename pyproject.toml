@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "spta"
+dynamic = ["version"]
+description = "Sistema de Padronização e Transformação de Arquivos"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-cov>=5", "ruff>=0.6", "pyinstaller>=6"]
+# opcional: visualização da 1ª página e sugestões do conteúdo em Renomear PDF (sem ela, a tela
+# funciona igual e mostra um aviso). pypdfium2 = Apache-2.0/BSD; PyMuPDF evitado (AGPL)
+pdf = ["pypdfium2>=4"]
+
+[project.scripts]
+spta = "spta.app:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "spta.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"spta.interface" = ["assets/fontes/*.ttf", "assets/fontes/*.txt", "assets/icone/*",
+                   "assets/bancos/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "tests"]
+
+[tool.coverage.run]
+source = ["spta"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "N"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["spta", "construtores"]

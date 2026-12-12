@@ -1,0 +1,14 @@
+# ==================================================================================================
+#  SPTA | Dependabot — abre PRs mensais atualizando as actions e as dependências de desenvolvimento
+#  Obs: cada PR passa pelo CI antes de poder ser aceito.
+# ==================================================================================================
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: monthly
