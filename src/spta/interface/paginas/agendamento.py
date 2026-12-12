@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import re
 import tkinter as tk
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from tkinter import filedialog, messagebox, ttk
 
 from spta import agendamento
@@ -39,7 +39,8 @@ def descrever_argumentos(argumentos: list[str]) -> list[str]:
 
 def pasta_registrada(argumentos: list[str]) -> str:
     """Pasta para o formulário: a EDI quando as ações apontam para EDI/COMPE/EXTRATO."""
-    pastas = [Path(a.group(1)) for t in argumentos if (a := _RE_ALVO.search(t))]
+    # Argumentos vêm do Agendador do Windows: separador '\' em qualquer SO (testes no Linux)
+    pastas = [PureWindowsPath(a.group(1)) for t in argumentos if (a := _RE_ALVO.search(t))]
     if not pastas:
         return ""
     if all(p.name.upper() == "EXTRATO" and p.parent.name in agendamento.CODIGOS_BANCO_EDI

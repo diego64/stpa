@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import sys
 from datetime import date, datetime
 from pathlib import Path
 
@@ -38,6 +39,11 @@ def raiz(tmp_path: Path) -> Path:
 
 def extrato(raiz: Path, nome: str, *contas: Conta, chegada: datetime = CHEGADA) -> Path:
     return gravar(raiz, nome, cnab200(DIA, list(contas)), chegada)
+
+
+def rel(*partes: str) -> str:
+    """Caminho relativo com o separador do SO (\\ no Windows, / no Linux do CI)."""
+    return str(Path(*partes))
 
 
 def destinos(planos) -> list[str]:
@@ -73,7 +79,8 @@ def test_destino_d1_e_sem_movimento(raiz: Path):
     extrato(raiz, "com.RET", Conta(lancamentos=[100]))
     extrato(raiz, "sem.RET", Conta(numero="11404", dv="4"))
     planos = servico.analisar([raiz], banco=BANCO_DO_BRASIL)
-    assert destinos(planos) == [r"12.2026\03.12\7001.txt", r"12.2026\03.12\11404.1.txt"]
+    assert destinos(planos) == [rel("12.2026", "03.12", "7001.txt"),
+                                rel("12.2026", "03.12", "11404.1.txt")]
 
 
 def test_nao_ret_ignorado_sem_abrir(raiz: Path):
@@ -179,6 +186,7 @@ def _unidade_livre() -> str:
                 if not os.path.exists(f"{letra}:\\"))
 
 
+@pytest.mark.skipif(sys.platform != "win32", reason="letra de unidade só existe no Windows")
 def test_unidade_indisponivel_vira_evento_de_erro(capsys: pytest.CaptureFixture[str]):
     from spta import persistencia
     caminho = Path(_unidade_livre()) / "VAN" / "EDI" / "001" / "EXTRATO"
@@ -204,7 +212,7 @@ def test_cli_json(raiz: Path, capsys: pytest.CaptureFixture[str]):
     saida = json.loads(capsys.readouterr().out)
     item = saida["planos"][0]["itens"][0]
     assert saida["executado"] is False
-    assert item["destino"] == r"12.2026\03.12\7001.txt"
+    assert item["destino"] == rel("12.2026", "03.12", "7001.txt")
     assert item["status"] == "PRONTO"
     assert item["conta"] == {"agencia": "3001", "numero": "7001-0"}
     assert len(item["sha256"]) == 64
