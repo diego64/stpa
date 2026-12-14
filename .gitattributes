@@ -1,0 +1,22 @@
+# ==================================================================================================
+#  SPTA | .gitattributes — finais de linha previsíveis e binários protegidos
+#  Texto    → guardado com LF no repositório; cada sistema converte ao fazer checkout
+#  Windows  → .bat/.cmd/.ps1 sempre com CRLF (o cmd.exe lê rótulos errado com LF)
+#  Hooks    → .githooks/* sempre com LF (rodam no sh do Git)
+#  Binários → nunca convertidos nem mesclados como texto
+# ==================================================================================================
+* text=auto
+
+*.bat  text eol=crlf
+*.cmd  text eol=crlf
+*.ps1  text eol=crlf
+.githooks/* text eol=lf
+*.sh   text eol=lf
+
+*.png  binary
+*.ico  binary
+*.ttf  binary
+*.exe  binary
+*.zip  binary
+*.pdf  binary
+*.xlsx binary

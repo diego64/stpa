@@ -56,7 +56,7 @@ goto :perguntar_agendar
 :perguntar_pasta
 echo.
 echo Informe o caminho COMPLETO da pasta EDI - a que tem 001\EXTRATO e 341\EXTRATO
-echo Exemplo: G:\Drives compartilhados\arquivosfinanceiro\VAN\EDI
+echo Exemplo: G:\Drives compartilhados\Financeiro\EDI
 set "SPTA_PASTA="
 set /p "SPTA_PASTA=Pasta [Enter = cancelar]: "
 if not defined SPTA_PASTA goto :sem_tarefa

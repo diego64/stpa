@@ -1,0 +1,15 @@
+#!/bin/sh
+# ==================================================================================================
+#  SPTA | .githooks/pre-commit — barra segredos e dados reais antes do commit
+#  Ativar   → git config core.hooksPath .githooks   (uma vez por clone)
+#  Verifica → scripts/verificar_segredos.py --staged (só o que vai no commit)
+#  Obs: sem Python no PATH, o commit segue com um aviso (o CI repete a verificação).
+# ==================================================================================================
+raiz=$(git rev-parse --show-toplevel)
+for py in python python3 py; do
+    if command -v "$py" >/dev/null 2>&1; then
+        exec "$py" -I "$raiz/scripts/verificar_segredos.py" --staged
+    fi
+done
+echo "pre-commit: Python não encontrado; verificação de segredos pulada." >&2
+exit 0
