@@ -131,7 +131,8 @@ def test_so_cnpj_ficticio_no_codigo_fonte():
     """CNPJ real fica só no banco local (padrão do cadastro), nunca no repositório."""
     raiz = Path(__file__).resolve().parents[1]
     padrao = re.compile(r"(?<!\d)\d{2}\.?\d{3}\.?\d{3}/?\d{4}-?\d{2}(?!\d)")
-    for arquivo in [*raiz.glob("src/spta/**/*.py"), *raiz.glob("tests/*.py"), raiz / "README.md"]:
+    for arquivo in [*raiz.glob("src/spta/**/*.py"), *raiz.glob("tests/*.py"), raiz / "README.md",
+                    *raiz.glob("docs/*.md")]:
         for achado in padrao.findall(arquivo.read_text(encoding="utf-8")):
             if cadastro.cnpj_valido(achado):  # número inválido não identifica ninguém
                 assert cadastro.so_digitos(achado) in CNPJS_FICTICIOS, (arquivo, achado)

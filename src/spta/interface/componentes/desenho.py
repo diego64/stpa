@@ -4,6 +4,7 @@
  *  ============================================================================================ """
 from __future__ import annotations
 
+import math
 import tkinter as tk
 
 from spta.interface import icones, tema
@@ -20,17 +21,25 @@ def cores_badge(tipo: TipoBadge) -> tuple[str, str]:
         TipoBadge.INFO: (tema.AZUL_CLARO, tema.AZUL_ESCURO),
         TipoBadge.NEUTRO: (tema.CINZA_CLARO, tema.CINZA),
     }[tipo]
-MARGEM_BADGE, ALTURA_BADGE, RAIO_BADGE = 7, 18, 4
+MARGEM_BADGE, ALTURA_BADGE, RAIO_BADGE = 7, 18, 6
 
 MARCADO, DESMARCADO, PARCIAL = "marcado", "desmarcado", "parcial"
 
 
 def retangulo_arredondado(canvas: tk.Canvas, x1: float, y1: float, x2: float, y2: float,
                           raio: float, **opcoes) -> int:
+    """Retângulo com cantos de raio ``raio`` (limitado à metade do lado: vira pílula).
+    Cada canto é um arco de verdade (pontos calculados): o polígono suavizado do Tk só
+    curvava metade do raio pedido."""
     raio = max(0.0, min(raio, (x2 - x1) / 2, (y2 - y1) / 2))
-    pontos = [x1 + raio, y1, x2 - raio, y1, x2, y1, x2, y1 + raio, x2, y2 - raio, x2, y2,
-              x2 - raio, y2, x1 + raio, y2, x1, y2, x1, y2 - raio, x1, y1 + raio, x1, y1]
-    return canvas.create_polygon(pontos, smooth=True, **opcoes)
+    passos = max(2, min(12, round(raio)))  # mais pontos em cantos maiores
+    pontos: list[float] = []
+    for cx, cy, inicio in ((x2 - raio, y1 + raio, -90), (x2 - raio, y2 - raio, 0),
+                           (x1 + raio, y2 - raio, 90), (x1 + raio, y1 + raio, 180)):
+        for i in range(passos + 1):
+            angulo = math.radians(inicio + 90 * i / passos)
+            pontos += [cx + raio * math.cos(angulo), cy + raio * math.sin(angulo)]
+    return canvas.create_polygon(pontos, **opcoes)
 
 
 def desenhar_checkbox(canvas: tk.Canvas, x: float, y: float, estado: str,
@@ -39,7 +48,7 @@ def desenhar_checkbox(canvas: tk.Canvas, x: float, y: float, estado: str,
     lado = px(16)
     ativo = estado in (MARCADO, PARCIAL)
     cor = tema.AZUL if habilitado else tema.TEXTO_DESABILITADO
-    contorno = tema.AZUL_FORTE if habilitado else cor  # turquesa claro: contorno mais forte
+    contorno = tema.AZUL_FORTE if habilitado else cor  # verde-limão: contorno mais forte
     retangulo_arredondado(canvas, x, y, x + lado, y + lado, px(4), tags=tags,
                           fill=cor if ativo else tema.BRANCO,
                           outline=contorno if ativo else tema.BORDA_CONTROLE, width=1)

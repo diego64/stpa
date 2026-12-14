@@ -35,3 +35,35 @@ htmlcov/
 # variáveis de ambiente e segredos
 .env
 .env.*
+
+# --- segredos e credenciais: nunca versionar --------------------------------
+# certificados e chaves (assinatura do .exe fica só nos secrets do GitHub)
+*.pfx
+*.p12
+*.pem
+*.key
+*.cer.key
+id_rsa*
+id_ed25519*
+# configuração do resumo diário (e-mail, webhook do Teams) e credenciais soltas
+notificacao.json
+credenciais*
+credentials*
+secrets*
+*.secret
+
+# --- cópias e restos locais (podem conter dados reais) ----------------------
+*.bak
+*.tmp
+*.log
+*.orig
+~$*
+coverage.xml
+relatorio-testes.xml
+
+# --- sistema operacional e editores -----------------------------------------
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/

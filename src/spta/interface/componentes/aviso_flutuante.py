@@ -4,13 +4,17 @@
  *             da cor)
  *  Posição  → canto inferior direito da janela principal; vários avisos se empilham
  *  Fechar   → some após alguns segundos; clique fecha na hora; mouse em cima pausa o tempo
+ *  Visual   → cartão branco de cantos arredondados (no Windows, os cantos ficam transparentes
+ *             por -transparentcolor); faixa verde-limão no sucesso, ícone oliva legível
  *  Obs: janela "transient" da principal (não fica por cima de outros programas) e sem foco.
  *  ============================================================================================ """
 from __future__ import annotations
 
+import contextlib
 import tkinter as tk
 
 from spta.interface import icones, tema
+from spta.interface.componentes.fundo_arredondado import FundoArredondado, recuo
 from spta.interface.tema import px
 
 DURACAO_MS = {"sucesso": 4000, "info": 4000, "aviso": 7000, "erro": 9000}
@@ -20,9 +24,18 @@ ROTULO_TIPO = {"sucesso": "Sucesso", "info": "Informação", "aviso": "Atenção
 ICONE_TIPO = {"sucesso": "sucesso", "info": "info", "aviso": "aviso", "erro": "erro"}
 
 
+COR_TRANSPARENTE = "#FF00FE"  # some da tela (Windows): só os cantos usam esta cor
+
+
 def _cor(tipo: str) -> str:
+    """Cor do ícone (texto legível sobre o branco)."""
     return {"sucesso": tema.VERDE, "aviso": tema.LARANJA, "erro": tema.VERMELHO,
             "info": tema.AZUL_TEXTO}[tipo]
+
+
+def _cor_faixa(tipo: str) -> str:
+    """Faixa lateral: o sucesso usa o verde-limão da identidade."""
+    return tema.AZUL if tipo == "sucesso" else _cor(tipo)
 
 
 class AvisoFlutuante(tk.Toplevel):
@@ -31,15 +44,22 @@ class AvisoFlutuante(tk.Toplevel):
     def __init__(self, master: tk.Misc, texto: str, tipo: str = "info",
                  titulo: str | None = None, duracao_ms: int | None = None) -> None:
         principal = master.winfo_toplevel()
-        super().__init__(principal, bg=tema.BORDA_FORTE)
+        super().__init__(principal, bg=tema.BRANCO)
         self._principal = principal
         self.withdraw()
         self.transient(principal)
         self.overrideredirect(True)
+        fora = tema.BRANCO
+        with contextlib.suppress(tk.TclError):  # só o Windows tem -transparentcolor
+            self.wm_attributes("-transparentcolor", COR_TRANSPARENTE)
+            fora = COR_TRANSPARENTE
+        self.configure(bg=fora)
         cor = _cor(tipo)
-        corpo = tk.Frame(self, bg=tema.BRANCO)
-        corpo.pack(fill="both", expand=True, padx=1, pady=1)
-        tk.Frame(corpo, width=px(4), bg=cor).pack(side="left", fill="y")
+        corpo = tk.Frame(self, padx=recuo(), pady=recuo())
+        corpo.pack(fill="both", expand=True)
+        FundoArredondado(corpo, tema.BRANCO, tema.BORDA_FORTE, fora=fora)
+        tk.Frame(corpo, width=px(4), bg=_cor_faixa(tipo)).pack(side="left", fill="y",
+                                                               padx=(px(2), 0))
         interno = tk.Frame(corpo, bg=tema.BRANCO)
         interno.pack(side="left", fill="both", expand=True, padx=px(tema.ESPACO_MD),
                      pady=px(tema.ESPACO_SM + 2))

@@ -31,7 +31,12 @@ SOBRE_FUNDO_COLORIDO = (("SOBRE_DESTAQUE", "AZUL"), ("SOBRE_DESTAQUE", "AZUL_HOV
                         # célula obrigatória vazia na tabela de PDFs
                         ("LARANJA_ESCURO", "LARANJA_CLARO"), ("TEXTO", "LINHA_SELECIONADA"),
                         # menu lateral: item com o mouse em cima
-                        ("TEXTO_MENU", "AZUL_MARINHO_HOVER"))
+                        ("TEXTO_MENU", "AZUL_MARINHO_HOVER"),
+                        # cabeçalho e barra de status grafite: link/ícone verde-limão e
+                        # ícone do estado (sucesso, aviso, erro)
+                        ("AZUL", "AZUL_MARINHO"), ("SUCESSO_SOBRE_GRAFITE", "AZUL_MARINHO"),
+                        ("AVISO_SOBRE_GRAFITE", "AZUL_MARINHO"),
+                        ("ERRO_SOBRE_GRAFITE", "AZUL_MARINHO"))
 CASOS_TEXTO = [(t, s) for t in (*TEXTOS_NEUTROS, *TEXTOS_COLORIDOS) for s in SUPERFICIES]
 
 
@@ -45,7 +50,7 @@ def test_texto_legivel(nome, texto, fundo):
 @pytest.mark.parametrize("nome", list(PALETAS))
 @pytest.mark.parametrize("superficie", ("FUNDO", "BRANCO"))
 def test_contorno_de_selecao_e_foco_visivel(nome, superficie):
-    """O turquesa (AZUL) é preenchimento; anel de foco e borda de seleção usam AZUL_FORTE."""
+    """O verde-limão (AZUL) é preenchimento; anel de foco e borda de seleção usam AZUL_FORTE."""
     paleta = PALETAS[nome]
     assert razao(paleta["AZUL_FORTE"], paleta[superficie]) >= MINIMO_GRAFICO
 

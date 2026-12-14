@@ -1,9 +1,9 @@
 """=================================================================================================
  *  SPTA | componentes/seletor_banco — escolha do banco (um por vez)
  *  Cada botão  → selo do banco (logo ou iniciais na cor do banco) + nome
- *  Selecionado → fundo azul claro, borda azul grossa, nome em negrito e check em círculo azul
+ *  Selecionado → fundo verde-limão, borda oliva grossa, nome em negrito e check grafite
  *                (o estado não depende só da cor: negrito + check)
- *  Demais      → fundo branco, borda cinza; sob o mouse, fundo cinza claro
+ *  Demais      → fundo branco, borda cinza; sob o mouse, fundo limão suave e borda oliva
  *  Foco        → borda azul grossa sem preenchimento (Tab); setas trocam; Enter/Espaço
  *                selecionam
  *  Muitos      → até identidade_bancos.LIMITE_VISIVEIS na linha; os demais ficam no botão
@@ -52,12 +52,14 @@ def desenhar_selo(canvas: tk.Canvas, x: float, centro_y: float, ficha: FichaBanc
                        font=tema.fonte("badge"))
 
 
-def desenhar_check(canvas: tk.Canvas, x: float, centro_y: float, cor: str) -> None:
+def desenhar_check(canvas: tk.Canvas, x: float, centro_y: float, cor: str,
+                   cor_marca: str | None = None) -> None:
     lado = px(CHECK)
     canvas.create_oval(x, centro_y - lado / 2, x + lado, centro_y + lado / 2, fill=cor,
                        outline=cor)
     canvas.create_line(x + lado * .27, centro_y + lado * .02, x + lado * .44, centro_y + lado * .19,
-                       x + lado * .74, centro_y - lado * .17, fill=tema.SOBRE_DESTAQUE,
+                       x + lado * .74, centro_y - lado * .17,
+                       fill=cor_marca or tema.SOBRE_DESTAQUE,
                        width=max(2, px(1.6)), capstyle="round", joinstyle="round")
 
 
@@ -99,14 +101,16 @@ class _BotaoBanco(tk.Canvas):
         largura, altura = int(self.cget("width")), int(self.cget("height"))
         grossa = px(tema.ESPESSURA_FOCO)
         if self.selecionado:
-            fundo = tema.AZUL_CLARO
-            borda = tema.AZUL_FORTE if self.habilitado else tema.AZUL_DESABILITADO
-            espessura, cor_texto, fonte = grossa, tema.AZUL_ESCURO, "texto_negrito"
+            fundo = tema.AZUL if self.habilitado else tema.CINZA_CLARO
+            borda = tema.AZUL_FORTE if self.habilitado else tema.BORDA
+            espessura, cor_texto, fonte = grossa, tema.SOBRE_DESTAQUE, "texto_negrito"
             if self._foco:
                 borda = tema.AZUL_ESCURO
         else:
-            fundo = tema.CINZA_CLARO if self._sobre and self.habilitado else tema.BRANCO
-            borda, espessura = (tema.AZUL_FORTE, grossa) if self._foco else (tema.BORDA_CONTROLE, 1)
+            sobre = self._sobre and self.habilitado
+            fundo = tema.AZUL_CLARO if sobre else tema.BRANCO
+            borda, espessura = ((tema.AZUL_FORTE, grossa) if self._foco else
+                                (tema.AZUL_FORTE if sobre else tema.BORDA_CONTROLE, 1))
             cor_texto, fonte = tema.TEXTO, "texto"
         if not self.habilitado:
             cor_texto = tema.TEXTO_DESABILITADO
@@ -123,7 +127,8 @@ class _BotaoBanco(tk.Canvas):
                          font=tema.fonte(fonte))
         if self.selecionado:
             desenhar_check(self, largura - px(MARGEM) - px(CHECK), cy,
-                           tema.AZUL if self.habilitado else tema.AZUL_DESABILITADO)
+                           tema.SOBRE_DESTAQUE if self.habilitado else tema.TEXTO_DESABILITADO,
+                           cor_marca=tema.AZUL if self.habilitado else tema.CINZA_CLARO)
 
 
 class SeletorBanco(tk.Frame):

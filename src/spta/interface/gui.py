@@ -21,7 +21,9 @@
  *  Sob demanda  → Layouts, Configurações e Ajuda (independentes) são montadas depois que a
  *                 janela aparece, uma por vez; se clicadas antes, são montadas na hora
  *  Ícone   → assets/icone/spta.ico na barra de título, na barra de tarefas e nos diálogos
- *            (o mesmo arquivo é o ícone do SPTA.exe, definido em SPTA.spec)
+ *            (o mesmo arquivo é o ícone do SPTA.exe, definido em SPTA.spec); variante de
+ *            fundo escuro, como spta_escuro.png (tela de carregamento grafite). spta.png, de
+ *            fundo claro, fica para o README. Artes originais em image/
  *  ============================================================================================ """
 from __future__ import annotations
 
@@ -62,7 +64,7 @@ FRACAO_MAXIMA_LARGURA, FRACAO_MAXIMA_ALTURA = 0.92, 0.84  # deixa espaço p/ bar
 ATRASO_PRE_CARREGAMENTO_MS = 400  # depois que a janela aparece
 INTERVALO_PRE_CARREGAMENTO_MS = 80  # entre uma página e outra (a janela responde no meio)
 PASTA_ICONE = Path(__file__).parent / "assets" / "icone"
-ICONE_ICO, ICONE_PNG = PASTA_ICONE / "spta.ico", PASTA_ICONE / "spta.png"
+ICONE_ICO, ICONE_PNG = PASTA_ICONE / "spta.ico", PASTA_ICONE / "spta_escuro.png"
 # identifica o app no Windows: a barra de tarefas usa o ícone do SPTA, não o do Python
 ID_APLICATIVO_WINDOWS = "SPTA.SistemaPadronizacaoArquivos"
 

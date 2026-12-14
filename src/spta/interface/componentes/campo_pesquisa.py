@@ -7,6 +7,7 @@ from __future__ import annotations
 import tkinter as tk
 
 from spta.interface import icones, tema
+from spta.interface.componentes.fundo_arredondado import FundoArredondado, recuo
 from spta.interface.tema import px
 
 
@@ -14,9 +15,10 @@ class CampoPesquisa(tk.Frame):
     def __init__(self, master: tk.Misc, variavel: tk.StringVar,
                  placeholder: str = "Pesquisar arquivo...", largura: int = 240,
                  altura: int = 32) -> None:
-        super().__init__(master, bg=tema.BRANCO, highlightthickness=1,
-                         highlightbackground=tema.BORDA_CONTROLE, highlightcolor=tema.AZUL_FORTE,
-                         width=px(largura), height=px(altura))
+        super().__init__(master, bg=tema.BRANCO, width=px(largura), height=px(altura),
+                         padx=recuo(tema.RAIO_GRANDE), pady=recuo(tema.RAIO_GRANDE))
+        self._moldura = FundoArredondado(self, tema.BRANCO, tema.BORDA_CONTROLE,
+                                         raio=tema.RAIO_GRANDE)
         self.pack_propagate(False)
         self._variavel = variavel
         if glifo := icones.glifo("pesquisa"):
@@ -29,11 +31,16 @@ class CampoPesquisa(tk.Frame):
         self._exemplo = tk.Label(self, text=placeholder, bg=tema.BRANCO,
                                  fg=tema.TEXTO_PLACEHOLDER, font=tema.fonte("texto"))
         self._exemplo.bind("<Button-1>", lambda _e: self.entrada.focus_set())
-        self.entrada.bind("<FocusIn>", lambda _e: self._atualizar_exemplo())
-        self.entrada.bind("<FocusOut>", lambda _e: self._atualizar_exemplo())
+        self.entrada.bind("<FocusIn>", lambda _e: self._marcar_foco(True))
+        self.entrada.bind("<FocusOut>", lambda _e: self._marcar_foco(False))
         self.entrada.bind("<Escape>", lambda _e: variavel.set(""))
         variavel.trace_add("write", lambda *_: self._atualizar_exemplo())
         self.after_idle(self._atualizar_exemplo)
+
+    def _marcar_foco(self, ativo: bool) -> None:
+        self._moldura.definir_borda(tema.AZUL_FORTE if ativo else tema.BORDA_CONTROLE,
+                                    px(tema.ESPESSURA_FOCO) if ativo else 1)
+        self._atualizar_exemplo()
 
     def _atualizar_exemplo(self) -> None:
         if self._variavel.get():

@@ -1,9 +1,10 @@
 """=================================================================================================
  *  SPTA | componentes/chip — etiqueta arredondada (tag), informativa ou de filtro
  *  Informativo → fundo cinza claro, texto escuro, sem clique (ex.: "COMPE 001")
- *  Filtro      → contorno; ativo = fundo azul claro, borda azul e "✓" antes do texto
- *                (o estado não depende só da cor); clique, Enter ou Espaço alternam
- *  Foco        → borda azul mais grossa (navegação por Tab)
+ *  Filtro      → contorno; ativo = fundo verde-limão, texto grafite e "✓" antes do texto
+ *                (o estado não depende só da cor); sob o mouse, fundo limão suave e borda
+ *                oliva; clique, Enter ou Espaço alternam
+ *  Foco        → borda oliva mais grossa (navegação por Tab)
  *  ============================================================================================ """
 from __future__ import annotations
 
@@ -92,11 +93,14 @@ class Chip(tk.Canvas):
         largura, altura = int(self.cget("width")), int(self.cget("height"))
         if not self.filtro:
             fundo, borda, cor = tema.CINZA_CLARO, tema.CINZA_CLARO, tema.TEXTO
-        elif self._ativo:
-            fundo, borda, cor = tema.AZUL_CLARO, tema.AZUL_FORTE, tema.AZUL_ESCURO
+        elif self._ativo and self._habilitado:
+            fundo, borda, cor = tema.AZUL, tema.AZUL_FORTE, tema.SOBRE_DESTAQUE
+        elif self._ativo:  # desabilitado: neutro, sem parecer clicável
+            fundo, borda, cor = tema.CINZA_CLARO, tema.BORDA, tema.TEXTO
+        elif self._sobre and self._habilitado:
+            fundo, borda, cor = tema.AZUL_CLARO, tema.AZUL_FORTE, tema.TEXTO
         else:
-            fundo = tema.CINZA_CLARO if self._sobre and self._habilitado else tema.BRANCO
-            borda, cor = tema.BORDA_CONTROLE, tema.TEXTO
+            fundo, borda, cor = tema.BRANCO, tema.BORDA_CONTROLE, tema.TEXTO
         if not self._habilitado:
             cor = tema.TEXTO_DESABILITADO
         espessura = px(tema.ESPESSURA_FOCO) if self._foco else 1

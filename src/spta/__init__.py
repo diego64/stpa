@@ -5,4 +5,4 @@
  *  Obs: o conteúdo dos arquivos nunca é alterado: eles só são renomeados e movidos/copiados.
  *  ============================================================================================ """
 
-__version__ = "1.10.22"
+__version__ = "1.10.25"
