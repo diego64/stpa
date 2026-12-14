@@ -332,7 +332,9 @@ duas tarefas.
 - **Senha do e-mail:** nunca vai no JSON. Grave no Gerenciador de Credenciais do Windows, logado
   com o usuário da tarefa: `cmdkey /generic:SPTA/SMTP /user:automacao@empresa.com.br /pass`. O
   comando pede a senha. Como alternativa, use a variável de ambiente `SPTA_SMTP_SENHA`.
-- `seguranca`: `starttls` (porta 587), `ssl` (porta 465) ou `nenhuma` (servidor interno).
+- `seguranca`: `starttls` (porta 587), `ssl` (porta 465) ou `nenhuma` (relay interno **sem**
+  `usuario`: com login, `nenhuma` é recusado para a senha não trafegar aberta). Qualquer outro
+  valor é recusado (antes caía, sem aviso, em conexão sem criptografia).
 - **Teams:** no canal, crie um fluxo do Workflows *"Postar em um canal quando uma solicitação de
   webhook for recebida"* e cole a URL em `webhook`. O resumo chega como um cartão.
 - `enviar_sem_novidade: false` não envia nada nos dias sem processamento e sem alerta.
@@ -399,6 +401,15 @@ O histórico, os eventos, as regras de nomenclatura, os favoritos e os monitores
 `spta.db.vN.bak` antes de cada migração. Os eventos guardam nomes, caminhos e motivos, **nunca o
 conteúdo dos extratos**.
 
+## Segurança
+
+Varredura de segurança, correções aplicadas, riscos aceitos e recomendações: veja
+[SECURITY.md](SECURITY.md). Os testes de regressão ficam em `tests/test_seguranca.py`.
+
+## Licença
+
+[MIT](LICENSE.md). As fontes embutidas seguem a SIL Open Font License (veja o LICENSE.md).
+
 ## Estrutura
 
 ```
@@ -457,14 +468,20 @@ padrão. As fontes vão empacotadas e os ícones usam a fonte de ícones do pró
 ## Desenvolvimento
 
 ```
-python -m pip install -e .[dev]
+python -m pip install --require-hashes -r requirements-dev.txt   # dependências travadas (SHA-256)
+python -m pip install --no-deps --no-build-isolation -e .
 python -m pytest                 # testes
 python -m ruff check src tests   # padrão de código
 ```
 
+Para mudar ou atualizar dependências, edite o `pyproject.toml` e rode
+`.\scripts\travar_dependencias.ps1` (`-Atualizar` sobe tudo para a última versão; precisa do
+`uv`). Detalhes em [SECURITY.md](SECURITY.md) (S9).
+
 ## Gerar o .exe
 
-- **Local (Windows):** `build.bat` instala as dependências, roda os testes e gera a pasta
+- **Local (Windows):** `build.bat` instala as dependências (conferidas pelo SHA-256 do
+  `requirements-dev.txt`), roda os testes e gera a pasta
   `dist\SPTA\` (`SPTA.exe` + `_internal`, sem console).
   - **Formato pasta**: abre em cerca de 1 s. No antigo arquivo único, cada abertura extraía
     ~15 MB de bibliotecas para a pasta temporária e levava ~30 s com o antivírus examinando.
@@ -472,11 +489,14 @@ python -m ruff check src tests   # padrão de código
     O `SPTA.exe` sozinho, sem a `_internal` ao lado, não abre. A tarefa agendada usa
     `<pasta>\SPTA.exe` (`-Exe C:\SPTA\SPTA.exe`).
 - **GitHub Actions** (`.github/workflows`):
-  - `ci.yml` (push na `main`, pull requests ou manual): lint, testes no Windows (Python 3.10 a
-    3.13) e no Linux, com cobertura. Depois gera a pasta `SPTA`, faz um teste de fumaça e a deixa
-    nos artifacts da execução.
+  - `ci.yml` (push na `main`, pull requests, manual e toda segunda-feira): lint, auditoria das
+    dependências (`pip-audit`), testes no Windows (Python 3.10 a 3.13) e no Linux, com
+    cobertura. Depois gera a pasta `SPTA`, assina o `SPTA.exe` (se houver certificado nos
+    secrets), faz um teste de fumaça e a deixa nos artifacts da execução. Todas as actions são
+    fixadas pelo SHA do commit.
   - `release.yml` (tag `vX.Y.Z` igual a `__version__`): roda o CI inteiro e publica uma Release
-    com `SPTA-windows.zip` (a pasta `SPTA` compactada) e o seu SHA-256.
+    com `SPTA-windows.zip` (a pasta `SPTA` compactada), o seu SHA-256 e uma atestação de
+    proveniência (confira com `gh attestation verify SPTA-windows.zip -R diego64/stpa`).
   - `dependabot.yml`: PRs mensais atualizando actions e dependências.
 
 ## Versão e tag do git
