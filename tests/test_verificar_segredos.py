@@ -8,6 +8,7 @@ from __future__ import annotations
 import importlib.util
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -16,6 +17,9 @@ RAIZ = Path(__file__).resolve().parents[1]
 _spec = importlib.util.spec_from_file_location("verificar_segredos",
                                                RAIZ / "scripts" / "verificar_segredos.py")
 vs = importlib.util.module_from_spec(_spec)
+# registrado ANTES de executar: no Python 3.10-3.13 o @dataclass busca o módulo em sys.modules
+# (com anotações adiadas) e quebra a coleta se ele não estiver lá
+sys.modules[_spec.name] = vs
 _spec.loader.exec_module(vs)
 
 
