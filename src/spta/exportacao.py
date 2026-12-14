@@ -2,7 +2,9 @@
  *  SPTA | exportacao — exporta o histórico para CSV (Excel pt-BR) ou XLSX, sem dependências
  *  CSV   → UTF-8 com BOM, separador ";" (abre direto no Excel em português)
  *  XLSX  → planilhas "Execuções" e "Arquivos", gerado com zipfile (Office Open XML mínimo)
- *  Segurança → células que começam com = + - @ recebem ' na frente (evita fórmula no Excel);
+ *  Segurança → celula_segura: texto que começa com = + - @ tab CR (ou as versões de largura
+ *              total ＝ ＋ － ＠, mesmo após espaços) recebe ' na frente (evita fórmula/DDE no
+ *              Excel); usada também pelos outros CSVs do SPTA. Só "-" ou "+" sozinhos ficam;
  *              grava num arquivo temporário e só troca no final (nunca deixa arquivo pela metade)
  *  ============================================================================================ """
 from __future__ import annotations
@@ -21,7 +23,8 @@ from spta import eventos, historico
 
 SEPARADOR_CSV = ";"
 FORMATO_DATA = "%d/%m/%Y %H:%M:%S"
-_INICIO_DE_FORMULA = ("=", "+", "-", "@", "\t", "\r")
+_INICIO_DE_FORMULA = ("=", "+", "-", "@", "\t", "\r", "\uff1d", "\uff0b", "\uff0d", "\uff20")
+_SINAIS_SOZINHOS = ("-", "+")  # ex.: layout "-" (não reconhecido) não é fórmula
 Valor = str | int | float | Decimal | None  # Decimal vira número exato no XLSX
 
 
@@ -43,10 +46,17 @@ CABECALHO_ARQUIVOS = ["ID da execução", "Data/hora", "Banco", "Arquivo origina
                       "Nota fiscal"]
 
 
-def _texto_seguro(valor: Valor) -> Valor:
-    if isinstance(valor, str) and valor.startswith(_INICIO_DE_FORMULA):
+def celula_segura(valor: Valor) -> Valor:
+    """Texto que o Excel/LibreOffice leria como fórmula recebe ' na frente. Números (int,
+    float, Decimal) passam como estão: use isto só em colunas de TEXTO."""
+    if not isinstance(valor, str) or valor in _SINAIS_SOZINHOS:
+        return valor
+    if valor.startswith(_INICIO_DE_FORMULA) or valor.lstrip(" ").startswith(_INICIO_DE_FORMULA):
         return "'" + valor
     return valor
+
+
+_texto_seguro = celula_segura  # nome antigo (uso interno)
 
 
 def _linha_execucao(e: historico.Execucao) -> list[Valor]:

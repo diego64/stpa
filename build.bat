@@ -2,7 +2,9 @@
 REM SPTA - roda os testes e gera a pasta dist\SPTA (SPTA.exe + _internal; requer Python 3.10+)
 cd /d "%~dp0"
 python -m pip install --upgrade pip || goto :erro
-python -m pip install -e .[dev] || goto :erro
+REM dependencias travadas com SHA-256 (requirements-dev.txt); o SPTA em si sem baixar nada
+python -m pip install --require-hashes -r requirements-dev.txt || goto :erro
+python -m pip install --no-deps --no-build-isolation -e . || goto :erro
 REM pytest: 0 = ok, 5 = nenhum teste encontrado (so avisa); qualquer outro codigo falha
 python -m pytest -q
 set PYTEST_RC=%ERRORLEVEL%

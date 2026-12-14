@@ -9,6 +9,7 @@ from datetime import datetime
 from pathlib import Path
 
 from spta.dominio import ItemPlano
+from spta.exportacao import celula_segura
 
 PREFIXO_LOG = "SPTA_log_"
 CABECALHO = ["arquivo_original", "arquivo_novo", "layout", "status", "avisos"]
@@ -22,6 +23,7 @@ def gravar_log(raiz: Path, plano: list[ItemPlano]) -> Path:
         escritor = csv.writer(arquivo, delimiter=SEPARADOR_CSV)
         escritor.writerow(CABECALHO)
         for item in plano:
-            escritor.writerow([item.origem, item.destino or "", item.layout,
-                               item.descricao_status, SEPARADOR_AVISOS.join(item.avisos)])
+            escritor.writerow([celula_segura(str(v)) for v in (
+                item.origem, item.destino or "", item.layout, item.descricao_status,
+                SEPARADOR_AVISOS.join(item.avisos))])
     return caminho

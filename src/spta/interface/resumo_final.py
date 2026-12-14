@@ -14,6 +14,7 @@ from datetime import datetime
 from pathlib import Path
 
 from spta.dominio import ItemPlano, Status
+from spta.exportacao import celula_segura
 from spta.interface.apresentacao import SEPARADOR_AVISOS, alertas
 from spta.interface.progresso import texto_duracao
 
@@ -145,7 +146,7 @@ def gravar_csv(caminho: Path, itens: Iterable[ItemPlano]) -> int:
         escritor = csv.writer(arquivo, delimiter=SEPARADOR_CSV)
         escritor.writerow(CABECALHO_CSV)
         for item in itens:
-            escritor.writerow(linha_csv(item))
+            escritor.writerow([celula_segura(v) for v in linha_csv(item)])
             quantidade += 1
     return quantidade
 

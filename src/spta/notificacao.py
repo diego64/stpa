@@ -4,7 +4,8 @@
  *               saldos que não emendam (valores.conferir_continuidade, últimos 15 dias)
  *  Config     → <pasta de dados>/notificacao.json (exemplo em CONFIG_EXEMPLO); sem o arquivo,
  *               o resumo só é mostrado, nada é enviado
- *  E-mail     → smtplib (STARTTLS, SSL ou sem segurança); a SENHA nunca fica no JSON: vem do
+ *  E-mail     → smtplib (STARTTLS, SSL ou sem segurança - esta só sem login, para a senha
+ *               nunca trafegar aberta); a SENHA nunca fica no JSON: vem do
  *               Gerenciador de Credenciais do Windows (cmdkey /generic:SPTA/SMTP ...) ou da
  *               variável SPTA_SMTP_SENHA
  *  Teams      → webhook de um fluxo do Workflows ("quando uma solicitação de webhook for
@@ -32,6 +33,8 @@ CREDENCIAL_PADRAO = "SPTA/SMTP"
 VARIAVEL_SENHA = "SPTA_SMTP_SENHA"
 TEMPO_LIMITE_S = 30
 MAXIMO_ITENS_LISTA = 20
+SEM_SEGURANCA = "nenhuma"
+SEGURANCAS_EMAIL = ("starttls", "ssl", SEM_SEGURANCA)
 CONFIG_EXEMPLO = {
     "email": {"servidor": "smtp.office365.com", "porta": 587, "seguranca": "starttls",
               "usuario": "automacao@empresa.com.br", "remetente": "automacao@empresa.com.br",
@@ -193,7 +196,13 @@ def enviar_email(config_email: dict, resumo: Resumo) -> None:
     mensagem.set_content(resumo.texto)
 
     servidor, porta = config_email["servidor"], int(config_email.get("porta", 587))
-    seguranca = config_email.get("seguranca", "starttls").lower()
+    seguranca = str(config_email.get("seguranca", "starttls")).strip().lower()
+    if seguranca not in SEGURANCAS_EMAIL:  # valor digitado errado não pode cair em texto puro
+        raise ValueError(f"seguranca do e-mail inválida: {seguranca!r} "
+                         f"(use {', '.join(SEGURANCAS_EMAIL)})")
+    if seguranca == SEM_SEGURANCA and config_email.get("usuario"):
+        raise ValueError("login com seguranca 'nenhuma' enviaria a senha sem criptografia: "
+                         "use starttls/ssl ou um relay interno sem usuário")
     contexto = ssl.create_default_context()
     if seguranca == "ssl":
         conexao = smtplib.SMTP_SSL(servidor, porta, timeout=TEMPO_LIMITE_S, context=contexto)

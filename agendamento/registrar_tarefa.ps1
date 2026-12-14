@@ -175,7 +175,16 @@ if ($HoraFim) {
 
 # --- ações: SPTA.exe --cli <pasta> --banco <banco> --executar, uma por pasta, em sequência -------
 $acoes = foreach ($alvo in $alvos) {
-    $argumentos = "--cli `"$($alvo.Pasta)`" --banco $($alvo.Banco) --executar"
+    # Barra no fim (ex.: D:\) antes da aspa vira \" na linha de comando do Windows: a aspa
+    # deixaria de fechar e --banco/--executar entrariam no caminho. "D:\." é a mesma pasta.
+    $pastaArgumento = $alvo.Pasta
+    if ($pastaArgumento.EndsWith('\')) {
+        $pastaArgumento += '.'
+    }
+    if ($pastaArgumento.Contains('"')) {
+        throw "Caminho com aspas não é aceito: $pastaArgumento"
+    }
+    $argumentos = "--cli `"$pastaArgumento`" --banco $($alvo.Banco) --executar"
 
     if ($Subpastas) {
         $argumentos += " --subpastas"

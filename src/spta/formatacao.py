@@ -39,8 +39,12 @@ def data_mais_frequente(datas: list[date]) -> date:
 
 
 def _com_dv(numero: str, dv: str) -> str:
+    """DV vem do conteúdo do arquivo e pode ir para o nome/pasta ({DV} na nomenclatura):
+    só 1 dígito ou letra (ex.: X); qualquer outro texto (barras, ponto etc.) é descartado."""
     dv = dv.strip().upper()
-    return f"{numero}-{dv}" if dv else numero
+    if not (len(dv) == 1 and dv.isascii() and dv.isalnum()):
+        return numero
+    return f"{numero}-{dv}"
 
 
 def formatar_agencia(numero: str, dv: str = "") -> str:
