@@ -32,9 +32,20 @@ RESULTADOS = {0: "sucesso", 0x41301: "em execução", 0x41303: "ainda não execu
 
 
 # =========================================================================== PowerShell
+# O PowerShell aceita como aspa simples também ‘ ’ ‚ ‛ (U+2018..U+201B): uma pasta chamada
+# "Diego’s" fecharia o literal e o resto do nome viraria comando. Todas são dobradas.
+_ASPAS_SIMPLES_PS = ("'", "‘", "’", "‚", "‛")
+_PARAMETROS_REGISTRO = frozenset({"-Pasta", "-PastaEDI", "-HoraInicio", "-IntervaloMinutos",
+                                  "-HoraFim", "-HoraResumo", "-Exe"})
+
+
 def _aspas(texto: str) -> str:
-    """Texto como literal do PowerShell entre aspas simples."""
-    return "'" + texto.replace("'", "''") + "'"
+    """Texto como literal do PowerShell entre aspas simples (à prova de injeção)."""
+    if "\0" in texto:
+        raise ValueError("texto com caractere nulo")
+    for aspa in _ASPAS_SIMPLES_PS:
+        texto = texto.replace(aspa, aspa * 2)
+    return "'" + texto + "'"
 
 
 def _powershell(comando: str) -> subprocess.CompletedProcess:
@@ -215,7 +226,9 @@ def registrar(parametros: Parametros) -> Resultado:
     if erros := validar(parametros):
         return Resultado(False, "\n".join(erros))
     # -Command (não -File) para a saída do script sair em UTF-8 (acentos corretos)
-    argumentos = " ".join(a if a.startswith("-") else _aspas(a)
+    # só os nomes de parâmetro conhecidos vão sem aspas: um VALOR que comece com "-" (ex.: pasta
+    # "-x") nunca vira parâmetro/código do PowerShell
+    argumentos = " ".join(a if a in _PARAMETROS_REGISTRO else _aspas(a)
                           for a in argumentos_registro(parametros, exe_atual()))
     return _resultado(_powershell(f"& {_aspas(str(script_registro()))} {argumentos}"))
 
@@ -225,6 +238,6 @@ def remover() -> Resultado:
     comando = "; ".join(
         f"if (Get-ScheduledTask -TaskName {_aspas(n)} -ErrorAction SilentlyContinue) "
         f"{{ Unregister-ScheduledTask -TaskName {_aspas(n)} -Confirm:$false; "
-        f"'Tarefa {n.replace(chr(39), chr(39) * 2)} removida.' }}"
+        f"{_aspas(f'Tarefa {n} removida.')} }}"
         for n in (TAREFA_PRINCIPAL, TAREFA_RESUMO))
     return _resultado(_powershell(comando))

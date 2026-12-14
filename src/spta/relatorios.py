@@ -19,7 +19,7 @@ from xml.sax.saxutils import escape
 
 from spta import valores
 from spta.bancos import banco_por_codigo
-from spta.exportacao import Planilha, gravar_xlsx
+from spta.exportacao import Planilha, celula_segura, gravar_xlsx
 
 LIMITE_EXPORTACAO = 1_000_000
 
@@ -168,5 +168,5 @@ def exportar_lancamentos_csv(destino: Path, periodo: Periodo, banco: str | None 
         for r in registros:
             escritor.writerow([r.banco, r.agencia, r.conta, f"{r.data:%d/%m/%Y}",
                                f"{r.valor:.2f}".replace(".", ","), "C" if r.valor >= 0 else "D",
-                               r.descricao, r.documento])
+                               celula_segura(r.descricao), celula_segura(r.documento)])
     return len(registros)

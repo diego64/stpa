@@ -13,6 +13,7 @@ from datetime import datetime
 from pathlib import Path
 
 from spta import renomeacao
+from spta.exportacao import celula_segura
 from spta.interface.pdf_modelo import ROTULOS_STATUS
 from spta.interface.progresso import texto_duracao
 from spta.renomeacao import ItemPdf
@@ -105,11 +106,10 @@ class ResumoPdf:
             escritor.writerow(CABECALHO_CSV)
             for item in self.itens:
                 d = item.dados.normalizados()
-                escritor.writerow([item.origem.name, item.destino.name if item.destino else "",
-                                   str(item.origem.parent), d.empresa, d.contrato, d.medicao,
-                                   d.nota_fiscal, ROTULOS_STATUS.get(item.situacao,
-                                                                     item.situacao),
-                                   item.motivo])
+                escritor.writerow([celula_segura(v) for v in (
+                    item.origem.name, item.destino.name if item.destino else "",
+                    str(item.origem.parent), d.empresa, d.contrato, d.medicao, d.nota_fiscal,
+                    ROTULOS_STATUS.get(item.situacao, item.situacao), item.motivo)])
         return len(self.itens)
 
     def nome_csv(self, agora: datetime | None = None) -> str:
