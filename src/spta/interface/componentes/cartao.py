@@ -18,10 +18,11 @@ class Cartao(tk.Canvas):
     ``expandir_altura=False``: a altura acompanha o conteúdo.
     """
 
-    def __init__(self, master: tk.Misc, espacamento: int = 14, raio: int = 6,
+    def __init__(self, master: tk.Misc, espacamento: int = 14, raio: int | None = None,
                  expandir_altura: bool = False, fundo_externo: str | None = None) -> None:
         super().__init__(master, bg=fundo_externo or tema.FUNDO, highlightthickness=0, bd=0)
-        self._espacamento, self._raio = px(espacamento), px(raio)
+        self._espacamento = px(espacamento)
+        self._raio = px(tema.RAIO_CARTAO if raio is None else raio)
         self._expandir_altura = expandir_altura
         self.conteudo = tk.Frame(self, bg=tema.BRANCO)
         self._janela = self.create_window(self._espacamento, self._espacamento,

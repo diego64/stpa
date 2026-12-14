@@ -18,6 +18,7 @@ from spta.interface.apresentacao import SEPARADOR_AVISOS, LinhaTabela
 from spta.interface.componentes.botao import Botao
 from spta.interface.componentes.desenho import desenhar_badge, largura_badge
 from spta.interface.componentes.foco import focavel
+from spta.interface.componentes.fundo_arredondado import FundoArredondado, recuo
 from spta.interface.tabela_modelo import ICONE_BADGE
 from spta.interface.tema import px
 
@@ -50,8 +51,9 @@ class PainelDetalhes(tk.Frame):
                  ao_abrir_local: Callable[[LinhaTabela], None],
                  ao_copiar_caminho: Callable[[LinhaTabela], None],
                  ao_mais_detalhes: Callable[[LinhaTabela], None]) -> None:
-        super().__init__(master, bg=tema.BRANCO, width=px(LARGURA_PAINEL),
-                         highlightthickness=1, highlightbackground=tema.BORDA)
+        super().__init__(master, bg=tema.BRANCO, width=px(LARGURA_PAINEL), padx=recuo(),
+                         pady=recuo())
+        FundoArredondado(self, tema.BRANCO, tema.BORDA)
         self.grid_propagate(False)
         self.columnconfigure(0, weight=1)
         self.rowconfigure(2, weight=1)

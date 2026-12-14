@@ -1,6 +1,7 @@
 """=================================================================================================
  *  SPTA | componentes/indicador — faixa única de indicadores (sem cartões separados)
- *  FaixaIndicadores → moldura branca com borda discreta; itens separados por linhas verticais
+ *  FaixaIndicadores → cartão branco de cantos arredondados e borda discreta; itens separados
+ *                     por linhas verticais
  *  Indicador        → faixa colorida à esquerda + ícone e título na 1ª linha; valor grande
  *                     (e legenda curta) na 2ª
  *  Cor semântica    → destacado: faixa, ícone e valor na cor da paleta (verde = sucesso,
@@ -8,7 +9,7 @@
  *                     valor na cor do texto
  *  Legenda          → detalhe do número na dica (tooltip)
  *  Clicável         → tornar_clicavel(comando): vira filtro (mouse, Tab + Enter/Espaço);
- *                     marcar_ativo: barra azul embaixo e título em negrito (não só cor)
+ *                     marcar_ativo: barra oliva embaixo e título em negrito (não só cor)
  *  ============================================================================================ """
 from __future__ import annotations
 
@@ -16,6 +17,7 @@ import tkinter as tk
 
 from spta.interface import icones, tema
 from spta.interface.componentes.dica import associar_dica
+from spta.interface.componentes.fundo_arredondado import FundoArredondado, recuo
 from spta.interface.tema import px
 
 PALETAS = ("azul", "verde", "vermelho", "laranja", "cinza")
@@ -32,8 +34,8 @@ class FaixaIndicadores(tk.Frame):
     """Use ``faixa.adicionar(...)`` na ordem em que os indicadores devem aparecer."""
 
     def __init__(self, master: tk.Misc) -> None:
-        super().__init__(master, bg=tema.BRANCO, highlightthickness=1,
-                         highlightbackground=tema.BORDA)
+        super().__init__(master, bg=tema.BRANCO, padx=px(tema.ESPACO_SM), pady=recuo())
+        FundoArredondado(self, tema.BRANCO, tema.BORDA)
         self._quantidade = 0
 
     def adicionar(self, titulo: str, icone: str, paleta: str = "azul",
@@ -106,7 +108,7 @@ class Indicador(tk.Frame):
 
     def marcar_ativo(self, ativo: bool) -> None:
         self.ativo = ativo
-        self._barra.configure(bg=tema.AZUL if ativo else tema.BRANCO)
+        self._barra.configure(bg=tema.AZUL_FORTE if ativo else tema.BRANCO)
         self._titulo.configure(font=tema.fonte("pequeno_negrito" if ativo else "pequeno"),
                                fg=tema.TEXTO if ativo else tema.TEXTO_SECUNDARIO)
 

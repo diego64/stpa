@@ -29,6 +29,7 @@ from dataclasses import dataclass
 
 from spta.interface import icones, navegacao, tema
 from spta.interface.componentes.dica import associar_dica
+from spta.interface.componentes.fundo_arredondado import FundoArredondado
 from spta.interface.tema import px
 
 LARGURA_MENU = 220
@@ -65,6 +66,8 @@ class SecaoMenu:
     titulo: str
 
 
+MARGEM_ITEM = 8  # entre a borda do menu e a "pílula" do item (cantos arredondados)
+RECUO_ICONE = 16 - MARGEM_ITEM  # ícone na mesma posição de antes das margens
 RECUO_SUBITEM = 20  # px a mais à esquerda dos itens de submenu (menu aberto)
 X_GUIA_SUBITEM = 26  # linha vertical fina que liga os filhos ao grupo (menu aberto)
 GLIFO_ABERTO, GLIFO_FECHADO = "▾", "▸"
@@ -90,7 +93,7 @@ class _LinhaGrupo(tk.Frame):
         self._icone = tk.Label(self, text=icones.glifo(grupo.icone) or grupo.texto[:1],
                                font=icones.fonte_icone(12), bg=tema.AZUL_MARINHO,
                                fg=tema.TEXTO_MENU, width=2)
-        self._icone.pack(side="left", padx=(px(13), px(8)))
+        self._icone.pack(side="left", padx=(px(RECUO_ICONE - 3), px(8)))  # 3: faixa à esq.
         self._seta = tk.Label(self, text=GLIFO_ABERTO, font=tema.fonte("menu"),
                               bg=tema.AZUL_MARINHO, fg=tema.TEXTO_MENU)
         self._seta.pack(side="right", padx=px(14))
@@ -156,18 +159,22 @@ class _LinhaMenu(tk.Frame):
         self.pack_propagate(False)
         self._ativo = False
         self._subitem = subitem
+        # sem pack: a pílula arredondada substitui a antiga faixa lateral (cobria o canto)
         self._indicador = tk.Frame(self, width=px(3), bg=tema.AZUL_MARINHO)
-        self._indicador.pack(side="left", fill="y")
         self._icone = tk.Label(self, text=icones.glifo(item.icone) or item.texto[:1],
                                font=icones.fonte_icone(11 if subitem else 12),
                                bg=tema.AZUL_MARINHO, fg=tema.TEXTO_MENU, width=2)
-        self._icone.pack(side="left", padx=(px(13 + (RECUO_SUBITEM if subitem else 0)), px(8)))
+        self._icone.pack(side="left",
+                         padx=(px(RECUO_ICONE + (RECUO_SUBITEM if subitem else 0)), px(8)))
         self._guia = (tk.Frame(self, width=max(1, px(1)), bg=tema.AZUL_MARINHO_ATIVO)
                       if subitem else None)
         self._texto = tk.Label(self, text=item.texto, font=tema.fonte("menu"),
                                bg=tema.AZUL_MARINHO, fg=tema.TEXTO_MENU, anchor="w")
-        self._texto.pack(side="left", fill="x", expand=True)
-        self._partes = [self, self._icone, self._texto]
+        self._texto.pack(side="left", fill="x", expand=True, padx=(0, px(MARGEM_ITEM)))
+        _focavel(self, self._ativar)
+        self._fundo = FundoArredondado(self, tema.AZUL_MARINHO, raio=tema.RAIO_GRANDE,
+                                       fora=tema.AZUL_MARINHO, manter_anel=True)
+        self._partes = [self, self._fundo.canvas, self._icone, self._texto]
         self._recolhido = recolhido
         self._ao_clicar, self._chave = ao_clicar, item.chave
         self._destaque = False  # etiqueta dinâmica (ex.: arquivos novos no monitoramento)
@@ -179,7 +186,6 @@ class _LinhaMenu(tk.Frame):
         for parte in self._partes:
             self._ligar(parte)
             associar_dica(parte, lambda: _texto_dica(item, recolhido()))
-        _focavel(self, self._ativar)
 
     def _ativar(self) -> None:
         if self._habilitado:
@@ -217,16 +223,16 @@ class _LinhaMenu(tk.Frame):
 
     def mostrar_texto(self, visivel: bool) -> None:
         if self._subitem:  # recolhido, o ícone do subitem fica alinhado aos demais
-            recuo = 13 + (RECUO_SUBITEM if visivel else 0)
+            recuo = RECUO_ICONE + (RECUO_SUBITEM if visivel else 0)
             self._icone.pack_configure(padx=(px(recuo), px(8)))
             if self._guia is not None and visivel:
-                self._guia.place(x=px(X_GUIA_SUBITEM), y=0, relheight=1)
+                self._guia.place(x=px(X_GUIA_SUBITEM - MARGEM_ITEM), y=0, relheight=1)
             elif self._guia is not None:
                 self._guia.place_forget()
         if visivel:
             if self._etiqueta is not None and self._etiqueta.cget("text"):
                 self._etiqueta.pack(side="right", padx=px(14))
-            self._texto.pack(side="left", fill="x", expand=True)
+            self._texto.pack(side="left", fill="x", expand=True, padx=(0, px(MARGEM_ITEM)))
         else:
             self._texto.pack_forget()
             if self._etiqueta is not None:
@@ -243,7 +249,8 @@ class _LinhaMenu(tk.Frame):
         else:
             fundo = tema.AZUL_MARINHO_HOVER if sobre else tema.AZUL_MARINHO
             texto = tema.TEXTO_MENU if self._habilitado else tema.TEXTO_MENU_DESABILITADO
-        self.configure(highlightbackground=fundo)
+        self.configure(highlightbackground=tema.AZUL_MARINHO)  # fora da pílula
+        self._fundo.definir_preenchimento(fundo)
         for parte in (self, self._icone, self._texto, self._indicador):
             parte.configure(bg=fundo)
         self._icone.configure(fg=tema.SOBRE_DESTAQUE if self._ativo
@@ -367,10 +374,11 @@ class MenuLateral(tk.Frame):
                 continue
             if tipo == "filho" and self._aberto and not self._grupo_aberto[grupo]:
                 continue
+            margem = {"padx": px(MARGEM_ITEM), "pady": px(1)} if tipo != "secao" else {}
             if ancora is not None:
-                linha.pack(fill="x", before=ancora)
+                linha.pack(fill="x", before=ancora, **margem)
             else:
-                linha.pack(fill="x")
+                linha.pack(fill="x", **margem)
 
     def _primeira_linha(self) -> tk.Frame:
         return next(linha for _t, _g, linha in self._ordem if linha.winfo_manager())

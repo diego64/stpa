@@ -5,7 +5,7 @@
  *  Uso      → os textos, o ícone e os botões são parâmetros (Dados bancários usa os padrões;
  *             Renomear PDF passa os seus e uma linha de passos "1. Carregar → ...")
  *  Clique   → no fundo, ícone ou texto: abre a seleção de arquivos
- *  Destaque → durante o arraste: fundo azul claro, borda tracejada azul e "Solte para
+ *  Destaque → durante o arraste: fundo limão suave, borda tracejada oliva e "Solte para
  *             adicionar"; também usada sobre a lista já preenchida (destaque_sobreposto)
  *  Obs: só apresenta; quem decide o que fazer são as funções recebidas.
  *  ============================================================================================ """

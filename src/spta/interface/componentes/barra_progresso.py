@@ -3,6 +3,8 @@
  *  definir(fracao)  → determinada: preenche de 0 a 1
  *  indeterminada()  → faixa que corre de um lado ao outro (tarefa sem total conhecido)
  *  parar()          → interrompe a animação
+ *  Visual           → trilho grafite e preenchimento verde-limão (o limão quase some sobre
+ *                     o claro: o trilho escuro garante o contraste)
  *  ============================================================================================ """
 from __future__ import annotations
 
@@ -60,8 +62,10 @@ class BarraProgresso(tk.Canvas):
         if largura <= 1:
             largura, altura = int(self.cget("width")), int(self.cget("height"))
         raio = altura / 2
-        retangulo_arredondado(self, 0, 0, largura, altura, raio, fill=tema.CINZA_CLARO,
-                              outline=tema.BORDA)
+        trilho = tema.AZUL_MARINHO_HOVER
+        if self.cget("bg") in (tema.AZUL_MARINHO, tema.AZUL_MARINHO_HOVER):
+            trilho = tema.AZUL_MARINHO_ATIVO  # sobre o grafite, um tom acima para aparecer
+        retangulo_arredondado(self, 0, 0, largura, altura, raio, fill=trilho, outline=trilho)
         if self._posicao is not None:
             inicio = max(0.0, self._posicao) * largura
             fim = min(1.0, self._posicao + FRACAO_FAIXA) * largura

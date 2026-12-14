@@ -7,7 +7,7 @@
  *  Colunas   → arrastar a borda do cabeçalho redimensiona (duplo clique na borda volta ao
  *              padrão); arrastar o título reordena; clique ordena (▲/▼); botão direito no
  *              cabeçalho → restaurar colunas. Mudanças são avisadas em ao_mudar_colunas
- *  Linha atual → clique, setas, PageUp/PageDown, Home/End; fundo azul claro e faixa azul à
+ *  Linha atual → clique, setas, PageUp/PageDown, Home/End; fundo limão suave e faixa verde-limão à
  *              esquerda. Espaço marca/desmarca, Enter abre os detalhes, Shift+F10 ou botão
  *              direito abrem o menu de contexto, Ctrl+A marca todas as visíveis
  *  Foco      → a moldura fica azul quando a tabela tem o foco do teclado
@@ -40,6 +40,7 @@ from spta.interface.componentes.desenho import (
     desenhar_checkbox,
 )
 from spta.interface.componentes.dica import Dica
+from spta.interface.componentes.fundo_arredondado import FundoArredondado, recuo
 from spta.interface.tabela_modelo import (
     COLUNA_SELECAO,
     COLUNAS,
@@ -123,8 +124,8 @@ class TabelaArquivos(tk.Frame):
                  ao_avisar: Callable[[str], None] | None = None,
                  ao_mudar_ordem: Callable[[tuple[str, bool] | None], None] | None = None
                  ) -> None:
-        super().__init__(master, bg=tema.BRANCO, highlightthickness=1,
-                         highlightbackground=tema.BORDA, highlightcolor=tema.BORDA)
+        super().__init__(master, bg=tema.BRANCO, padx=recuo(), pady=recuo())
+        self._moldura = FundoArredondado(self, tema.BRANCO, tema.BORDA)
         self._ao_mudar_selecao, self._ao_abrir_detalhes = ao_mudar_selecao, ao_abrir_detalhes
         self._ao_mudar_atual, self._ao_menu_contexto = ao_mudar_atual, ao_menu_contexto
         self._ao_mudar_colunas = ao_mudar_colunas
@@ -597,8 +598,7 @@ class TabelaArquivos(tk.Frame):
         return "break"
 
     def _mostrar_foco(self, ativo: bool) -> None:
-        cor = tema.AZUL_FORTE if ativo else tema.BORDA
-        self.configure(highlightbackground=cor, highlightcolor=cor)
+        self._moldura.definir_borda(tema.AZUL_FORTE if ativo else tema.BORDA)
         if self._com_foco != ativo:
             self._com_foco = ativo
             if self._definicao.editaveis and self.winfo_exists():

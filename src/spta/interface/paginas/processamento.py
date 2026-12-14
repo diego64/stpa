@@ -68,6 +68,7 @@ from spta.interface.componentes.detalhes import abrir_detalhes
 from spta.interface.componentes.dica import associar_dica
 from spta.interface.componentes.etapas import IndicadorEtapas
 from spta.interface.componentes.foco import focavel
+from spta.interface.componentes.fundo_arredondado import FundoArredondado
 from spta.interface.componentes.indicador import FaixaIndicadores
 from spta.interface.componentes.janela_resumo import JanelaResumo
 from spta.interface.componentes.painel_detalhes import LARGURA_PAINEL, PainelDetalhes
@@ -212,10 +213,11 @@ class PaginaProcessamento(tk.Frame):
             self._conteudo, "Arquivos bancários",
             "Selecione o banco, os arquivos e processe a padronização.")
         cabecalho.grid(row=0, column=0, sticky="ew",
-                       padx=px(MARGEM_PAGINA), pady=(px(tema.ESPACO_BLOCO), 0))
+                       padx=px(MARGEM_PAGINA), pady=(px(tema.ESPACO_LG), 0))
         self._etapas = IndicadorEtapas(cabecalho, DESCRICAO_ETAPA.__getitem__)
-        self._etapas.grid(row=1, column=0, columnspan=2, sticky="w",
-                          pady=(px(tema.ESPACO_MD), 0))
+        # à direita, sob as ações: a faixa grafite não ganha uma linha só para as etapas
+        self._etapas.grid(row=1, column=1, sticky="e", padx=(px(16), 0),
+                          pady=(px(tema.ESPACO_SM), 0))
         self._botao_reanalisar = Botao(cabecalho.acoes, "Reanalisar", self.reanalisar,
                                        icone="reanalisar")
         self._botao_reanalisar.pack(side="right")
@@ -276,9 +278,10 @@ class PaginaProcessamento(tk.Frame):
         # borda (invisível até o arraste passar por cima) + respiro interno: o conteúdo fica
         # alinhado aos outros blocos porque a margem externa desconta os dois
         borda, respiro = px(tema.ESPESSURA_FOCO), px(tema.ESPACO_XS)
-        bloco = tk.Frame(self._conteudo, bg=tema.FUNDO, highlightthickness=borda,
-                         highlightbackground=tema.FUNDO, highlightcolor=tema.FUNDO,
-                         padx=respiro, pady=respiro)
+        bloco = tk.Frame(self._conteudo, bg=tema.FUNDO, padx=borda + respiro,
+                         pady=borda + respiro)
+        self._moldura_arquivos = FundoArredondado(bloco, tema.FUNDO, espessura=borda,
+                                                  raio=tema.RAIO_GRANDE)
         bloco.grid(row=3, column=0, sticky="ew", padx=px(MARGEM_PAGINA) - borda - respiro,
                    pady=(px(tema.ESPACO_LG) - borda - respiro, 0))
         self._bloco_arquivos = bloco
@@ -514,40 +517,40 @@ class PaginaProcessamento(tk.Frame):
                                  arrastar_disponivel=arrastar_soltar.alvo_de(self) is not None)
 
     def _criar_rodape(self) -> None:
-        rodape = tk.Frame(self, bg=tema.BRANCO)
+        rodape = tk.Frame(self, bg=tema.AZUL_MARINHO)
         rodape.grid(row=1, column=0, sticky="ew")
-        tk.Frame(rodape, height=1, bg=tema.BORDA).pack(fill="x")
-        interno = tk.Frame(rodape, bg=tema.BRANCO)
+        interno = tk.Frame(rodape, bg=tema.AZUL_MARINHO)
         interno.pack(fill="x", padx=px(MARGEM_PAGINA), pady=px(tema.ESPACO_ENTRE_CONTROLES))
         self._icone_rodape = tk.Label(interno, text=icones.glifo("info"),
-                                      font=icones.fonte_icone(9), bg=tema.BRANCO,
-                                      fg=tema.TEXTO_SECUNDARIO)
+                                      font=icones.fonte_icone(9), bg=tema.AZUL_MARINHO,
+                                      fg=tema.TEXTO_MENU)
         self._icone_rodape.pack(side="left", padx=(0, px(tema.ESPACO_SM)))
-        self._rotulo_mensagem = tk.Label(interno, textvariable=self._mensagem, bg=tema.BRANCO,
-                                         fg=tema.TEXTO, font=tema.fonte("pequeno"), anchor="w")
+        self._rotulo_mensagem = tk.Label(interno, textvariable=self._mensagem, bg=tema.AZUL_MARINHO,
+                                         fg=tema.SOBRE_COR, font=tema.fonte("pequeno"), anchor="w")
         self._rotulo_mensagem.pack(side="left", fill="x", expand=True)
 
         # À direita: o último processamento OU, durante uma tarefa, a barra e o Cancelar
-        self._area_ultimo = tk.Frame(interno, bg=tema.BRANCO)
+        self._area_ultimo = tk.Frame(interno, bg=tema.AZUL_MARINHO)
         self._area_ultimo.pack(side="right")
-        tk.Label(self._area_ultimo, textvariable=self._data_processamento, bg=tema.BRANCO,
-                 fg=tema.TEXTO_SECUNDARIO, font=tema.fonte("pequeno")).pack(side="left")
-        self._link_resumo = tk.Label(self._area_ultimo, text="Ver resumo", bg=tema.BRANCO,
-                                     fg=tema.AZUL_TEXTO, font=tema.fonte("link"),
+        tk.Label(self._area_ultimo, textvariable=self._data_processamento, bg=tema.AZUL_MARINHO,
+                 fg=tema.TEXTO_MENU, font=tema.fonte("pequeno")).pack(side="left")
+        self._link_resumo = tk.Label(self._area_ultimo, text="Ver resumo", bg=tema.AZUL_MARINHO,
+                                     fg=tema.AZUL, font=tema.fonte("link"),
                                      cursor="hand2", takefocus=1)
         self._link_resumo.bind("<Button-1>", lambda _e: self.abrir_ultimo_resumo())
         focavel(self._link_resumo, self.abrir_ultimo_resumo)
 
-        self._faixa_progresso = tk.Frame(interno, bg=tema.BRANCO)
-        self._barra_progresso = BarraProgresso(self._faixa_progresso, largura=200)
+        self._faixa_progresso = tk.Frame(interno, bg=tema.AZUL_MARINHO)
+        self._barra_progresso = BarraProgresso(self._faixa_progresso, largura=200,
+                                               fundo=tema.AZUL_MARINHO)
         self._barra_progresso.pack(side="left", padx=(0, px(tema.ESPACO_SM)))
         self._percentual = tk.Label(self._faixa_progresso, text="", width=5, anchor="e",
-                                    bg=tema.BRANCO, fg=tema.TEXTO_SECUNDARIO,
+                                    bg=tema.AZUL_MARINHO, fg=tema.TEXTO_MENU,
                                     font=tema.fonte("pequeno"))
         self._percentual.pack(side="left", padx=(0, px(tema.ESPACO_SM)))
         self._botao_cancelar = Botao(self._faixa_progresso, "Cancelar",
                                      self.cancelar_processamento, icone="fechar",
-                                     fundo_externo=tema.BRANCO, altura=28)
+                                     fundo_externo=tema.AZUL_MARINHO, altura=28)
         associar_dica(self._botao_cancelar, DICA_CANCELAR)
 
     # ===================================================================== #
@@ -607,8 +610,7 @@ class PaginaProcessamento(tk.Frame):
                                        self._destacar_lista)
 
     def _destacar_arquivos(self, ativo: bool) -> None:
-        cor = tema.AZUL if ativo else tema.FUNDO
-        self._bloco_arquivos.configure(highlightbackground=cor, highlightcolor=cor)
+        self._moldura_arquivos.definir_borda(tema.AZUL_FORTE if ativo else None)
 
     def _destacar_lista(self, ativo: bool) -> None:
         self._zona.destacar(ativo)
@@ -919,8 +921,8 @@ class PaginaProcessamento(tk.Frame):
         self._ind_status.atualizar(estado.texto, legenda)
         self._ind_status.definir_paleta(paleta, colorir_valor=True)
         self._ind_status.definir_icone(ICONE_DO_ESTADO[estado])
-        cor = {"verde": tema.VERDE, "laranja": tema.LARANJA,
-               "vermelho": tema.VERMELHO}.get(paleta, tema.TEXTO_SECUNDARIO)
+        cor = {"verde": tema.SUCESSO_SOBRE_GRAFITE, "laranja": tema.AVISO_SOBRE_GRAFITE,
+               "vermelho": tema.ERRO_SOBRE_GRAFITE}.get(paleta, tema.TEXTO_MENU)  # rodapé grafite
         self._icone_rodape.configure(fg=cor)
         self._atualizar_fluxo()
 

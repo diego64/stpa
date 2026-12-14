@@ -415,32 +415,31 @@ class PaginaRenomearPdf(tk.Frame):
         self._visualizacao: visualizacao.Visualizacao | None = None
 
     def _criar_rodape(self) -> None:
-        rodape = tk.Frame(self, bg=tema.BRANCO, highlightthickness=1,
-                          highlightbackground=tema.BORDA)
+        rodape = tk.Frame(self, bg=tema.AZUL_MARINHO)
         rodape.grid(row=5, column=0, sticky="ew")
-        interno = tk.Frame(rodape, bg=tema.BRANCO)
+        interno = tk.Frame(rodape, bg=tema.AZUL_MARINHO)
         interno.pack(fill="x", padx=px(MARGEM_PAGINA), pady=px(tema.ESPACO_ENTRE_CONTROLES))
-        self._icone_rodape = tk.Label(interno, text=icones.glifo("info"), bg=tema.BRANCO,
-                                      fg=tema.TEXTO_SECUNDARIO, font=icones.fonte_icone(10))
+        self._icone_rodape = tk.Label(interno, text=icones.glifo("info"), bg=tema.AZUL_MARINHO,
+                                      fg=tema.TEXTO_MENU, font=icones.fonte_icone(10))
         self._icone_rodape.pack(side="left", padx=(0, px(tema.ESPACO_SM)))
-        self._texto_rodape = tk.Label(interno, text="", bg=tema.BRANCO, fg=tema.TEXTO,
+        self._texto_rodape = tk.Label(interno, text="", bg=tema.AZUL_MARINHO, fg=tema.SOBRE_COR,
                                       font=tema.fonte("pequeno"), anchor="w")
         self._texto_rodape.pack(side="left", fill="x", expand=True)
         self._botao_renomear_rodape = Botao(interno, "Renomear", self.renomear,
                                             icone="renomear", variante="primario",
-                                            fundo_externo=tema.BRANCO)
+                                            fundo_externo=tema.AZUL_MARINHO)
         self._botao_renomear_rodape.pack(side="right")
         associar_dica(self._botao_renomear_rodape, self._dica_renomear)
-        self._faixa_progresso = tk.Frame(interno, bg=tema.BRANCO)
+        self._faixa_progresso = tk.Frame(interno, bg=tema.AZUL_MARINHO)
         self._barra_progresso = BarraProgresso(self._faixa_progresso, largura=200,
-                                               fundo=tema.BRANCO)
+                                               fundo=tema.AZUL_MARINHO)
         self._barra_progresso.pack(side="left")
-        self._texto_progresso = tk.Label(self._faixa_progresso, text="", bg=tema.BRANCO,
-                                         fg=tema.TEXTO, font=tema.fonte("pequeno"))
+        self._texto_progresso = tk.Label(self._faixa_progresso, text="", bg=tema.AZUL_MARINHO,
+                                         fg=tema.SOBRE_COR, font=tema.fonte("pequeno"))
         self._texto_progresso.pack(side="left", padx=(px(tema.ESPACO_SM), px(tema.ESPACO_SM)))
         self._botao_cancelar = Botao(self._faixa_progresso, "Cancelar", self.pedir_cancelamento,
                                      icone="fechar", variante="perigo",
-                                     fundo_externo=tema.BRANCO, altura=28)
+                                     fundo_externo=tema.AZUL_MARINHO, altura=28)
         self._botao_cancelar.pack(side="left")
         associar_dica(self._botao_cancelar, "Termina o PDF atual e para (Esc). Os que faltarem "
                                             "continuam na lista, prontos.")

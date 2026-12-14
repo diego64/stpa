@@ -1,11 +1,13 @@
 """=================================================================================================
  *  SPTA | componentes/botao — botão com cantos arredondados
- *  Variantes → primario (azul: a ação principal da tela, uma por área)
+ *  Variantes → primario (verde-limão, texto grafite: a ação principal da tela, uma por área)
  *              secundario (contorno: ações comuns)
  *              perigo (contorno e texto vermelhos: excluir, remover, desfazer)
- *              texto (sem contorno, texto azul: ações leves, ex.: Limpar filtros)
- *  Estados   → hover, desabilitado (sempre neutro: cinza claro e texto apagado, para não
- *              parecer clicável no tema escuro), foco do teclado (anel azul); ícone opcional
+ *              texto (sem contorno, texto oliva: ações leves, ex.: Limpar filtros)
+ *  Estados   → hover (primário: verde-limão claro; secundário: fundo limão suave e contorno
+ *              oliva), desabilitado (sempre neutro: cinza claro e texto apagado, para não
+ *              parecer clicável no tema escuro), foco do teclado (anel oliva); ícone opcional
+ *  Fundo     → sem fundo_externo, os cantos usam a cor do pai (ex.: cabeçalho grafite)
  *  ============================================================================================ """
 from __future__ import annotations
 
@@ -16,7 +18,7 @@ from spta.interface import icones, tema
 from spta.interface.componentes.desenho import retangulo_arredondado
 from spta.interface.tema import px
 
-ALTURA_BOTAO, RAIO_BOTAO, MARGEM_BOTAO = 32, 5, 14
+ALTURA_BOTAO, RAIO_BOTAO, MARGEM_BOTAO = 32, 8, 14
 
 VARIANTES = ("primario", "secundario", "perigo", "texto")
 ESPESSURA_FOCO = 2
@@ -32,17 +34,24 @@ def cores_da_variante(variante: str) -> tuple[str, str, str, str, str, str]:
         return (tema.BRANCO, tema.VERMELHO_CLARO, tema.VERMELHO, tema.VERMELHO,
                 tema.BRANCO, tema.TEXTO_DESABILITADO)
     if variante == "texto":
-        return ("", tema.CINZA_CLARO, "", tema.AZUL_TEXTO, "", tema.TEXTO_DESABILITADO)
-    return (tema.BRANCO, tema.CINZA_CLARO, tema.BORDA_CONTROLE, tema.TEXTO,
+        return ("", tema.AZUL_CLARO, "", tema.AZUL_TEXTO, "", tema.TEXTO_DESABILITADO)
+    return (tema.BRANCO, tema.AZUL_CLARO, tema.BORDA_CONTROLE, tema.TEXTO,
             tema.BRANCO, tema.TEXTO_DESABILITADO)
+
+
+def _cor_do_pai(master: tk.Misc) -> str:
+    try:
+        return master.cget("bg")
+    except tk.TclError:  # pai ttk: sem opção bg
+        return tema.FUNDO
 
 
 class Botao(tk.Canvas):
     def __init__(self, master: tk.Misc, texto: str, comando: Callable[[], None],
                  icone: str | None = None, variante: str = "secundario",
                  fundo_externo: str | None = None, altura: int = ALTURA_BOTAO) -> None:
-        super().__init__(master, bg=fundo_externo or tema.FUNDO, highlightthickness=0, bd=0,
-                         height=px(altura), takefocus=1)
+        super().__init__(master, bg=fundo_externo or _cor_do_pai(master), highlightthickness=0,
+                         bd=0, height=px(altura), takefocus=1)
         self._texto, self._icone, self._comando = texto, icone, comando
         if variante not in VARIANTES:
             raise ValueError(f"variante desconhecida: {variante}")
@@ -116,6 +125,8 @@ class Botao(tk.Canvas):
             borda = tema.BORDA if self._variante != "texto" else ""
         elif self._sobre:
             fundo = hover
+            if self._variante == "secundario":
+                borda = tema.AZUL_FORTE
         espessura = 1
         if self._foco and self._habilitado:  # anel de foco visível (navegação por Tab)
             borda, espessura = tema.AZUL_FORTE, px(ESPESSURA_FOCO)

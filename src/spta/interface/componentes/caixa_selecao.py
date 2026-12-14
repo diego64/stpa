@@ -26,7 +26,7 @@ class CaixaSelecao(tk.Frame):
         self._rotulo.pack(side="left", padx=(px(8), 0))
         for widget in (self, self._caixa, self._rotulo):
             widget.bind("<Button-1>", self._alternar)
-        focavel(self, self._alternar, fundo=fundo)  # Tab + Espaço/Enter, anel azul no foco
+        focavel(self, self._alternar, fundo=fundo)  # Tab + Espaço/Enter, anel oliva no foco
         self._variavel.trace_add("write", lambda *_: self._desenhar())
         self._desenhar()
 
