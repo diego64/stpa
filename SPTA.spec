@@ -7,7 +7,8 @@
  *                       abertura (com o antivírus examinando, ~30 s). Copie a pasta inteira.
  *  Obs: inclui as fontes de src/spta/interface/assets/fontes (licença SIL OFL) e o
  *       agendamento/registrar_tarefa.ps1 (usado pela página Agendamento).
- *  Ícone              → src/spta/interface/assets/icone/spta.ico (gerado de image/icone.png);
+ *  Ícone              → src/spta/interface/assets/icone/spta.ico (gerado de
+ *                       image/icone_palheta_fundo_escuro.png, cantos arredondados);
  *                       o mesmo arquivo vai embutido para a janela usar em tempo de execução
  *  ============================================================================================ """
 
