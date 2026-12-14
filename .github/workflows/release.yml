@@ -4,6 +4,9 @@
 #  Conferência → a tag precisa ser igual a __version__ (src/spta/__init__.py)
 #  Publicação  → roda o CI inteiro (lint, testes, .exe) e anexa SPTA-windows.zip + SHA-256
 #                (a pasta SPTA com SPTA.exe + _internal: descompactar e usar a pasta inteira)
+#  Proveniência → atestação SLSA do zip (actions/attest-build-provenance); quem baixa confere com
+#                 gh attestation verify SPTA-windows.zip -R <dono>/<repo>
+#  Assinatura  → o CI assina o SPTA.exe se o certificado estiver nos secrets (secrets: inherit)
 #  Obs: o .exe publicado é exatamente o que passou nos testes (build único, sem recompilar).
 # ==================================================================================================
 name: Release
@@ -21,7 +24,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false  # token não fica no .git do runner
       - name: Tag == __version__
         run: |
           versao=$(python3 -c "import re,pathlib; print(re.search(r'__version__ = \"([^\"]+)\"', pathlib.Path('src/spta/__init__.py').read_text(encoding='utf-8')).group(1))")
@@ -35,6 +40,7 @@ jobs:
     name: CI
     needs: versao
     uses: ./.github/workflows/ci.yml
+    secrets: inherit           # certificado de assinatura (opcional) chega ao job do .exe
 
   publicar:
     name: Publicar Release
@@ -43,8 +49,10 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: write          # único job com escrita: cria a Release
+      id-token: write          # OIDC para assinar a atestação (Sigstore)
+      attestations: write      # grava a atestação de proveniência no repositório
     steps:
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
         with:
           name: SPTA-windows
           path: SPTA
@@ -52,6 +60,10 @@ jobs:
         run: |
           zip -r -q SPTA-windows.zip SPTA
           sha256sum SPTA-windows.zip > SPTA-windows.zip.sha256
+      - name: Atestar a proveniência do zip
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8  # v4.2.2
+        with:
+          subject-path: SPTA-windows.zip
       - name: Criar Release
         env:
           GH_TOKEN: ${{ github.token }}

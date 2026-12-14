@@ -1,0 +1,3 @@
+# SPTA | dependências de build travadas junto com as de desenvolvimento (extra dev do pyproject)
+# setuptools: backend do build; com --no-build-isolation ele também é verificado por hash
+setuptools>=68
