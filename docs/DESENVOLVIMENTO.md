@@ -91,6 +91,22 @@ scripts/            criar_tag, travar_dependencias, proteger_repositorio, verifi
   (`gh attestation verify SPTA-windows.zip -R diego64/stpa`); `dependabot.yml` abre PRs mensais.
   Todas as actions são fixadas pelo SHA do commit.
 
+## Interface nova (web)
+
+- `main_web.py` abre `ui/index.html` no pywebview; `src/spta/ponte_web.py` liga a página às funções
+  existentes, sem mudar regra de negócio. A `Api` junta um módulo por tela de
+  `src/spta/telas_web/` (Arquivos bancários, Renomear PDF, Agendamento, Monitoramento, Histórico,
+  Lançamentos, Contas, Painel, Logs, Layouts, Configurações e Ajuda). Os módulos chamam as mesmas
+  funções da interface Tkinter e reaproveitam os textos dela. Operações longas (processar,
+  renomear) rodam em segundo plano: o JS acompanha por `*_progresso()` e pode cancelar.
+- Na `ui/`, `css/app.css` e `js/app.js` são o porte da referência. `css/telas.css` e
+  `js/comum.js` têm as peças comuns (tabela, janelas, período, atalhos), `js/arquivos.js` liga os
+  dados reais de Arquivos bancários e `js/telas/*.js` montam as demais telas. Fora do aplicativo
+  (navegador), Arquivos bancários continua com os dados simulados da referência.
+- `docs/referencia/padronizacao.html` é a fonte da verdade visual. `tools/compare_ui.py` compara
+  a `ui/` com ela por imagem (Playwright + pixelmatch, 1672x941 e 1280x720, temas claro e escuro):
+  `python -m pip install playwright pixelmatch pillow` e depois `python tools/compare_ui.py`.
+
 ## Versão e tag
 
 A versão fica só em `__version__` (`src/spta/__init__.py`); a tag precisa ser `v` + a versão.
