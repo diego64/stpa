@@ -2,7 +2,7 @@
 
 Registro da varredura de segurança feita em **13/12/2026** sobre a versão **1.10.22**: o que foi
 analisado, o que foi corrigido, os riscos aceitos e o que falta fazer fora do código. Os testes de
-regressão de cada correção ficam em [`tests/test_seguranca.py`](tests/test_seguranca.py).
+regressão de cada correção ficam em [`tests/test_seguranca.py`](../tests/test_seguranca.py).
 
 ## Contexto e modelo de ameaça
 
@@ -193,7 +193,7 @@ verificação de vulnerabilidades conhecidas.
 **Correção:**
 - `requirements-dev.txt` trava **todas** as dependências de build e teste (inclusive o
   `setuptools`) com a versão exata e o SHA-256 de cada arquivo. É universal: vale para Windows
-  e Linux, Python 3.10 a 3.13. Gerado pelo `uv pip compile` a partir do extra `dev` do
+  e Linux, Python 3.10 a 3.15. Gerado pelo `uv pip compile` a partir do extra `dev` do
   `pyproject.toml` + `requirements-dev.in`.
 - O CI (todos os jobs) e o `build.bat` instalam com `pip install --require-hashes -r
   requirements-dev.txt`; o SPTA entra com `--no-deps --no-build-isolation`, sem baixar mais nada.
@@ -250,9 +250,9 @@ abaixo não estava ligado.
 
 **Pendente (rodar uma vez):** precisa do GitHub CLI com login de administrador:
 `winget install GitHub.cli`, `gh auth login` e depois
-`.\scripts\proteger_repositorio.ps1` (`-Simular` mostra antes o que seria enviado). Ao mudar o
-nome de um job ou a matriz do CI, atualize a lista `$ChecksObrigatorios` no script e rode de
-novo.
+`.\scripts\proteger_repositorio.ps1` (`-Simular` mostra antes o que seria enviado). O único
+check exigido é o job **CI OK**, que depende de todos os outros: mudar a matriz ou o nome de um
+job não exige rodar o script de novo.
 
 ## Pontos verificados sem problema
 

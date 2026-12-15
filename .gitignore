@@ -4,6 +4,7 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .venv/
+.venvs/
 build/
 dist/
 SPTA_log_*.csv

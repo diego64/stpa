@@ -7,10 +7,17 @@
 ```
 python -m pip install --require-hashes -r requirements-dev.txt   # dependências travadas (SHA-256)
 python -m pip install --no-deps --no-build-isolation -e .
-git config core.hooksPath .githooks                               # barra segredos no commit
+git config core.hooksPath .githooks                               # hooks de commit e push
 python -m pytest                                                  # testes
-python -m ruff check src tests                                    # padrão de código
+python -m ruff check src tests scripts                            # padrão de código
+python scripts/testar_versoes.py                                  # testes no 3.10 e no 3.15
 ```
+
+O CI testa do Python 3.10 ao 3.15; testar só na versão da máquina deixa passar quebra de
+compatibilidade. `scripts/testar_versoes.py` roda a suíte na menor e na maior versão da matriz,
+cada uma num venv em `.venvs/` (precisa do `uv`: `python -m pip install uv`, que baixa o Python que
+faltar). O hook `pre-push` roda o mesmo script; para pular uma vez, use
+`SPTA_PULAR_TESTES_PUSH=1 git push`.
 
 Para mudar ou atualizar dependências, edite o `pyproject.toml` e rode
 `.\scripts\travar_dependencias.ps1` (`-Atualizar` sobe tudo; precisa do `uv`). Detalhes em
@@ -76,8 +83,10 @@ scripts/            criar_tag, travar_dependencias, proteger_repositorio, verifi
 
 - **Local:** `build.bat` instala as dependências (com hash), roda os testes e gera `dist\SPTA\`
   (`SPTA.exe` + `_internal`). Copie a pasta **inteira** para instalar em outro lugar.
-- **GitHub Actions:** `ci.yml` faz lint, `pip-audit`, testes (Windows 3.10–3.13 e Linux) e o
-  executável, com assinatura Authenticode se houver certificado nos secrets; `release.yml`
+- **GitHub Actions:** `ci.yml` faz lint, verificação rápida no Python 3.10 (coleta dos testes,
+  segredos), `pip-audit`, testes (PR: Windows 3.10 e 3.15 + Linux; `main` e semanal: Windows
+  3.10 a 3.15 + Linux; PR só de documentação pula testes e build), cobertura mínima de 60%, o
+  job **CI OK** (único check obrigatório) e o executável, com assinatura Authenticode se houver certificado nos secrets; `release.yml`
   (tag `vX.Y.Z`) publica a Release com SHA-256 e atestação de proveniência
   (`gh attestation verify SPTA-windows.zip -R diego64/stpa`); `dependabot.yml` abre PRs mensais.
   Todas as actions são fixadas pelo SHA do commit.

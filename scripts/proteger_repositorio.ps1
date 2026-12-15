@@ -5,7 +5,7 @@
  *                sem apagar; vale também para administradores
  *  Segredos    → secret scanning + push protection (bloqueia push com token/senha)
  *  Dependências → alertas do Dependabot + PRs automáticos de correção de segurança
- *  Relatos     → "Report a vulnerability" (relato privado, citado no SECURITY.md)
+ *  Relatos     → "Report a vulnerability" (relato privado, citado no .github/SECURITY.md)
  *  Uso         → .\scripts\proteger_repositorio.ps1 [-Repositorio dono/repo] [-Simular]
  *  Obs: precisa do GitHub CLI logado com permissão de administrador no repositório
  *       (winget install GitHub.cli; gh auth login). -Simular só mostra o que seria enviado.
@@ -22,17 +22,11 @@ param(
 $ErrorActionPreference = "Stop"
 $Raiz = Split-Path -Parent $PSScriptRoot
 
-# Nomes exatos dos jobs do .github/workflows/ci.yml (são os "status checks" exigidos).
-# Ao mudar a matriz ou o nome de um job no ci.yml, atualize esta lista e rode de novo.
+# Único status check exigido: o job "CI OK" do .github/workflows/ci.yml, que falha se qualquer
+# outro job falhar ou for cancelado (tests/test_ci.py garante que ele depende de todos). Assim a
+# matriz e os nomes dos jobs podem mudar sem rodar este script de novo.
 $ChecksObrigatorios = @(
-    "Lint (ruff)",
-    "Auditoria de dependências (pip-audit)",
-    "Testes (windows-latest, Python 3.10)",
-    "Testes (windows-latest, Python 3.11)",
-    "Testes (windows-latest, Python 3.12)",
-    "Testes (windows-latest, Python 3.13)",
-    "Testes (ubuntu-latest, Python 3.12)",
-    "Gerar SPTA.exe"
+    "CI OK"
 )
 
 function Get-RepositorioDoGit {
@@ -126,4 +120,4 @@ if ($Simular) {
     Write-Host "Proteções aplicadas em $Repositorio." -ForegroundColor Green
 }
 Write-Host "Para assinar o SPTA.exe no CI, crie os secrets SPTA_CERTIFICADO_PFX (base64 do .pfx) e"
-Write-Host "SPTA_CERTIFICADO_SENHA em Settings > Secrets and variables > Actions (veja SECURITY.md)."
+Write-Host "SPTA_CERTIFICADO_SENHA em Settings > Secrets and variables > Actions (veja .github/SECURITY.md)."
