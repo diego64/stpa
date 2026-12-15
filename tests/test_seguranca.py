@@ -1,5 +1,5 @@
 """=================================================================================================
- *  SPTA | tests/test_seguranca — regressão das correções de segurança (ver SECURITY.md)
+ *  SPTA | tests/test_seguranca — regressão das correções de segurança (ver .github/SECURITY.md)
  *  PowerShell  → aspas tipográficas e valores com "-" não escapam do literal (agendamento)
  *  E-mail      → seguranca inválida ou login sem TLS são recusados antes de conectar
  *  Planilha    → arquivo grande, parte descompactada grande ("zip bomb") e DTD recusados
