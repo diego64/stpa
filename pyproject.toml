@@ -15,6 +15,9 @@ dev = ["pytest>=8", "pytest-cov>=5", "ruff>=0.6", "pyinstaller>=6"]
 # opcional: visualização da 1ª página e sugestões do conteúdo em Renomear PDF (sem ela, a tela
 # funciona igual e mostra um aviso). pypdfium2 = Apache-2.0/BSD; PyMuPDF evitado (AGPL)
 pdf = ["pypdfium2>=4"]
+# interface web (main_web.py + ui/); a interface Tk não depende dela.
+# pywebview = BSD-3-Clause; no Windows usa o WebView2 (Edge) via pythonnet (MIT)
+web = ["pywebview>=6.2"]
 
 [project.scripts]
 spta = "spta.app:main"
