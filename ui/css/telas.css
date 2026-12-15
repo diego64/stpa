@@ -1,0 +1,123 @@
+/* =================================================================================================
+ *  SPTA | ui/css/telas.css — peças das demais telas (Histórico, Contas, Painel, Renomear PDF...)
+ *  Regra   → só as variáveis, raios, alturas e fontes de docs/referencia/padronizacao.html
+ *            (app.css): cartão = .kpi/.bank (card, borda, raio 12-14), campo = .srch (40 px,
+ *            raio 10), botão = .btn, selos = .bg, destaque = --acc/--soft
+ *  Peças   → cartão, tabela, campos, botão principal/perigo, abas, janela (modal), aviso
+ *            flutuante, barra de progresso, gráfico de barras, menu suspenso, prévia do PDF
+ *  ============================================================================================ */
+.acoes-top{display:flex;gap:8px;align-self:flex-start;flex-wrap:wrap}
+.tela{display:flex;flex-direction:column;gap:16px;margin-top:24px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 20px;min-width:0}
+.card>h2,.card .ch h2{margin:0 0 12px}
+.ch{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.ch h2{margin:0}
+.ch .tools{margin:0}
+.nota{color:var(--muted);font-size:14px;margin:0 0 12px;line-height:1.45}
+.err{color:#9B2323}.ok{color:var(--ok)}.wrn{color:#7A5300}
+:root[data-theme="dark"] .err{color:#F08A8A}:root[data-theme="dark"] .wrn{color:#E8C060}
+.linha{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--muted);min-width:0}
+.fld.cresce{flex:1;min-width:220px}
+.inp{height:40px;padding:0 12px;border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--text);font:14px Inter,"Segoe UI",sans-serif;min-width:0}
+.inp:focus{outline:2px solid var(--acc);outline-offset:-1px;border-color:var(--acc)}
+.inp:disabled{opacity:.55}
+select.inp{padding-right:8px;cursor:pointer}
+textarea.inp{height:auto;padding:10px 12px;resize:vertical}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;cursor:pointer;color:var(--text);font-weight:500}
+.chk input{width:17px;height:17px;accent-color:#4E7D0C}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#0F1211;font-weight:700}
+.btn.pri:hover{background:#C7FA55}
+.btn.dng{color:#9B2323}
+:root[data-theme="dark"] .btn.dng{color:#F08A8A}
+.btn.sm{height:34px;padding:0 12px}
+.btn.on{background:var(--soft);border-color:var(--acc);font-weight:600}
+.lnk{background:none;border:0;padding:0;color:var(--link);font:600 14px Inter,sans-serif;text-decoration:underline;text-decoration-color:var(--acc);text-decoration-thickness:2px;cursor:pointer}
+/* --- tabela ---------------------------------------------------------------------------------- */
+.tw{overflow:auto;border:1px solid var(--border);border-radius:10px;background:var(--card);max-height:420px}
+.tw.alta{max-height:calc(100vh - 360px);min-height:220px}
+.tbl{border-collapse:collapse;width:100%;font-size:14px}
+.tbl th{position:sticky;top:0;z-index:1;background:var(--card);text-align:left;color:var(--muted);font-size:13px;font-weight:600;padding:10px 12px;border-bottom:1px solid var(--border);white-space:nowrap}
+.tbl td{padding:9px 12px;border-bottom:1px solid var(--border);white-space:nowrap;max-width:420px;overflow:hidden;text-overflow:ellipsis}
+.tbl tr:last-child td{border-bottom:0}
+.tbl tbody tr{cursor:pointer}
+.tbl tbody tr:hover td{background:var(--shade)}
+.tbl tbody tr.sel td{background:var(--soft)}
+.tbl td.num{text-align:right;font-variant-numeric:tabular-nums}
+.tbl tr.r-e td{color:#9B2323}.tbl tr.r-a td{color:#7A5300}.tbl tr.r-s td{color:#14702A}.tbl tr.r-n td{color:var(--muted)}
+:root[data-theme="dark"] .tbl tr.r-e td{color:#F08A8A}:root[data-theme="dark"] .tbl tr.r-a td{color:#E8C060}:root[data-theme="dark"] .tbl tr.r-s td{color:#7FD891}
+.tbl tr.total td{font-weight:700}
+.tbl .vazio td{cursor:default;color:var(--muted);text-align:center;padding:18px}
+.bg.n{background:var(--shade);color:var(--muted)}.bg.p{background:var(--soft);color:var(--text)}
+.pag{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;color:var(--muted);font-size:14px}
+.pag div{display:flex;gap:6px}
+/* --- abas e chips ---------------------------------------------------------------------------- */
+.abas{display:flex;gap:8px;flex-wrap:wrap}
+.tag[disabled]{opacity:.5;cursor:default}
+/* --- lista chave/valor ------------------------------------------------------------------------ */
+.kv{display:grid;grid-template-columns:minmax(160px,240px) 1fr;gap:8px 24px;font-size:14px;margin:0}
+.kv dt{color:var(--muted)}.kv dd{margin:0;white-space:pre-wrap;word-break:break-word}
+.mono{font-family:Consolas,"Cascadia Mono",monospace;font-size:13px;white-space:pre-wrap;word-break:break-word}
+.kbd{display:inline-block;background:var(--shade);border-radius:6px;padding:2px 8px;font-weight:700;font-size:13px;white-space:nowrap}
+/* --- indicadores ------------------------------------------------------------------------------ */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.kpis .kpi{min-height:88px;cursor:default;align-items:flex-start;flex-direction:column;gap:2px;padding:14px 16px}
+.kpis .kpi strong{font-size:30px}
+.kpis .kpi em{font-style:normal;color:var(--muted);font-size:13px;line-height:1.35}
+.kpis .kpi.click{cursor:pointer}
+.kpis .kpi.on{background:var(--soft);border-color:var(--acc)}
+/* --- gráfico ---------------------------------------------------------------------------------- */
+.graf{position:relative;display:flex;align-items:flex-end;gap:2px;height:190px;padding:8px 4px 24px 44px;border-bottom:1px solid var(--border)}
+.graf .esc{position:absolute;left:0;top:0;bottom:24px;width:38px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;color:var(--muted);font-size:12px}
+.graf .b{width:70%;max-width:28px;flex:none;margin:0 auto;background:var(--acc);border-radius:4px 4px 0 0;min-height:0;position:relative}
+.graf .col{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;position:relative}
+.graf .col:hover .b{background:var(--link)}
+.graf .col span{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);color:var(--muted);font-size:11px;white-space:nowrap}
+.dica{position:fixed;z-index:60;background:var(--card);border:1px solid var(--muted);border-radius:8px;padding:8px 10px;font-size:13px;white-space:pre-line;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+/* --- janela (modal), menu e aviso ------------------------------------------------------------- */
+.mdl{position:fixed;inset:0;z-index:50;background:rgba(15,18,17,.55);display:grid;place-items:center;padding:24px}
+.dlg{background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:18px;padding:24px 26px;width:min(720px,100%);max-height:calc(100vh - 48px);display:flex;flex-direction:column;gap:14px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.dlg.larga{width:min(1040px,100%)}
+.dlg h2{margin:0}
+.dlg .corpo{overflow:auto;min-height:0;font-size:15px;line-height:1.45}
+.dlg .corpo p{margin:0 0 10px;white-space:pre-wrap}
+.dlg .pe{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;align-items:center}
+.dlg .pe .esq{margin-right:auto}
+.menu{position:fixed;z-index:55;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:6px;min-width:240px;max-width:520px;box-shadow:0 12px 30px rgba(0,0,0,.2);max-height:70vh;overflow:auto}
+.menu button{display:block;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:9px 12px;font:500 14px Inter,sans-serif;cursor:pointer;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.menu button:hover:not(:disabled){background:var(--shade)}
+.menu button:disabled{opacity:.45;cursor:default}
+.menu hr{border:0;border-top:1px solid var(--border);margin:6px 4px}
+.menu small{display:block;color:var(--muted);font-size:12px;font-weight:600;letter-spacing:.04em;padding:8px 12px 4px}
+.toast{position:fixed;right:24px;bottom:56px;z-index:70;max-width:440px;background:var(--card);border:1px solid var(--border);border-left:6px solid var(--acc);border-radius:12px;padding:12px 16px;font-size:14px;box-shadow:0 12px 30px rgba(0,0,0,.2);white-space:pre-line}
+.toast.e{border-left-color:#D14343}.toast.a{border-left-color:#E0A100}
+.toast b{display:block;margin-bottom:2px}
+/* --- progresso -------------------------------------------------------------------------------- */
+.prog{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--muted)}
+.prog .trilho{flex:1;height:8px;border-radius:8px;background:var(--shade);overflow:hidden;min-width:120px}
+.prog .trilho i{display:block;height:100%;width:0;background:var(--acc);transition:width .15s}
+/* --- Renomear PDF ----------------------------------------------------------------------------- */
+.pdfcols{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;align-items:start}
+.pdfcols .tbl td.campo{padding:4px 6px}
+.pdfcols .tbl td.campo input{width:100%;min-width:70px;height:32px;border:1px solid transparent;border-radius:8px;background:none;color:var(--text);font:14px Inter,sans-serif;padding:0 8px}
+.pdfcols .tbl td.campo input:hover{border-color:var(--border)}
+.pdfcols .tbl td.campo input:focus{outline:2px solid var(--acc);background:var(--card)}
+.pdfcols .tbl td.campo input.falta{border-color:#E0A100}
+.pdfcols .tbl td.campo input.inval{border-color:#D14343}
+.previa{font-size:15px;line-height:1.5;word-break:break-word;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+.previa .p-empresa,.previa .p-contrato,.previa .p-medicao,.previa .p-nota_fiscal{background:var(--soft);border-radius:4px;padding:0 3px;font-weight:600}
+.previa .p-vazio{color:var(--muted);font-style:italic}
+.sug{font-size:13px;color:var(--muted);margin-top:2px}
+.imgpdf{display:grid;place-items:center;min-height:360px;background:var(--bg);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.imgpdf img{max-width:100%;max-height:70vh}
+.drop.mini{min-height:120px}
+/* --- Layouts e Ajuda -------------------------------------------------------------------------- */
+.lay-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.lay-top .ord{margin-left:auto;color:var(--muted);font-size:13px}
+.lay-mod{color:var(--muted);font-size:13px;margin-top:10px}
+.par{margin:0 0 8px;line-height:1.5;white-space:pre-wrap}
+/* --- menu recolhido (Ctrl+M), igual ao modo estreito da referência ----------------------------- */
+.app.mini{grid-template-columns:64px 1fr}
+.app.mini .brand span,.app.mini .nav span,.app.mini .sec,.app.mini .user div:last-child{display:none}
+.app.mini .brand{padding:6px 0 10px}.app.mini .brand .lg{width:40px;height:40px}
+@media(max-width:1180px){.pdfcols{grid-template-columns:1fr}}
