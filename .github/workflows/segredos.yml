@@ -1,0 +1,57 @@
+# ==================================================================================================
+#  SPTA | Segredos — gitleaks no histórico INTEIRO do repositório (todas as branches e commits)
+#  Quando     → toda segunda-feira e sob demanda (Actions → Segredos → Run workflow)
+#  Por quê    → scripts/verificar_segredos.py olha só os arquivos atuais; um segredo apagado
+#               continua no histórico de um repositório público
+#  Binário    → gitleaks oficial (MIT), versão fixa, conferido pelo SHA-256 publicado no release
+#               antes de rodar; sem a gitleaks-action (licença comercial e chamada externa)
+#  Relatório  → achados com o valor mascarado (--redact); o SARIF fica nos artifacts por 7 dias
+#  Obs: achou algo → revogue o segredo primeiro (ele já é público), depois limpe o histórico.
+# ==================================================================================================
+name: Segredos
+
+on:
+  schedule:
+    - cron: "41 9 * * 1"   # segunda-feira, 06:41 de Brasília
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  GITLEAKS_VERSAO: "8.30.1"
+  # SHA-256 de gitleaks_8.30.1_linux_x64.tar.gz (gitleaks_8.30.1_checksums.txt do release)
+  GITLEAKS_SHA256: "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
+
+jobs:
+  gitleaks:
+    name: Segredos no histórico (gitleaks)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false  # token não fica no .git do runner
+          fetch-depth: 0              # histórico completo
+
+      - name: Baixar e conferir o gitleaks
+        run: |
+          arquivo="gitleaks_${GITLEAKS_VERSAO}_linux_x64.tar.gz"
+          curl -sSfL -o "$RUNNER_TEMP/$arquivo" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSAO}/$arquivo"
+          echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/$arquivo" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/$arquivo" -C "$RUNNER_TEMP" gitleaks
+
+      - name: Varrer o histórico
+        run: |
+          "$RUNNER_TEMP/gitleaks" git --redact --no-banner --log-opts="--all" \
+            --report-format sarif --report-path gitleaks.sarif .
+
+      - name: Publicar relatório
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: gitleaks
+          path: gitleaks.sarif
+          retention-days: 7
+          if-no-files-found: ignore

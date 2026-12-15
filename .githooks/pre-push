@@ -1,0 +1,31 @@
+#!/bin/sh
+# ==================================================================================================
+#  SPTA | .githooks/pre-push — testes na menor e na maior versão do Python do CI antes do push
+#  Ativar   → git config core.hooksPath .githooks   (uma vez por clone; o mesmo do pre-commit)
+#  Roda     → scripts/testar_versoes.py (ex.: 3.10 e 3.15); push só de tags não testa
+#  Pular    → SPTA_PULAR_TESTES_PUSH=1 git push   ou   git push --no-verify
+#  Obs: sem Python ou sem uv, o push segue com um aviso (o CI repete os testes).
+# ==================================================================================================
+raiz=$(git rev-parse --show-toplevel)
+
+# stdin: "<ref local> <sha local> <ref remota> <sha remota>" por ref enviada
+so_tags=1
+while read -r ref_local _sha_local _ref_remota _sha_remota; do
+    case "$ref_local" in
+        refs/tags/*|"(delete)") ;;
+        *) so_tags=0 ;;
+    esac
+done
+[ "$so_tags" = 1 ] && exit 0
+
+for py in python python3 py; do
+    if command -v "$py" >/dev/null 2>&1; then
+        if "$py" -m uv --version >/dev/null 2>&1 || command -v uv >/dev/null 2>&1; then
+            exec "$py" -I "$raiz/scripts/testar_versoes.py"
+        fi
+        echo "pre-push: uv não encontrado (python -m pip install uv); testes pulados." >&2
+        exit 0
+    fi
+done
+echo "pre-push: Python não encontrado; testes pulados." >&2
+exit 0
