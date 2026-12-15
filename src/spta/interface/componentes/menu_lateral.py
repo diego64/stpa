@@ -400,9 +400,6 @@ class MenuLateral(tk.Frame):
         self._grupos[chave].definir_aberto(aberto)
         self._empacotar_itens()
 
-    def grupo_aberto(self, chave: str) -> bool:
-        return self._grupo_aberto[chave]
-
     # ------------------------------------------------------------------ navegação
     def selecionar(self, chave: str) -> None:
         for nome, linha in self._linhas.items():
@@ -438,9 +435,6 @@ class MenuLateral(tk.Frame):
 
     def abrir(self) -> None:
         self.definir_aberto(True)
-
-    def recolher(self) -> None:
-        self.definir_aberto(False)
 
     def _mostrar_textos(self, visivel: bool) -> None:
         for linha in self._linhas.values():

@@ -1,7 +1,8 @@
 """=================================================================================================
  *  SPTA | interface/visualizacao_pdf — 1ª página do PDF como imagem e texto (opcional)
  *  Biblioteca → pypdfium2 (Apache-2.0/BSD-3, opcional). Sem ela, disponivel() é False e a tela
- *               mostra uma mensagem com o botão "Abrir PDF"; nada mais muda
+ *               mostra uma mensagem com o botão "Abrir PDF"; nada mais muda. É carregada só
+ *               na 1ª visualização (~130 ms a menos na abertura do SPTA)
  *  renderizar → imagem PPM (o tk.PhotoImage lê direto, sem Pillow) na largura pedida
  *  texto      → texto da 1ª página (para sugerir NF, contrato e CNPJ)
  *  Cache      → as últimas visualizações (chave: caminho, data de alteração, tamanho, largura)
@@ -19,10 +20,21 @@ from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 
-try:  # dependência opcional
-    import pypdfium2 as _pdfium
-except Exception:  # noqa: BLE001 - qualquer falha de importação = sem visualização
-    _pdfium = None
+_NAO_CARREGADA = object()
+# Dependência opcional, carregada só na 1ª visualização (custa ~130 ms; fora da abertura).
+_pdfium = _NAO_CARREGADA
+
+
+def _biblioteca():
+    """pypdfium2, ou None se não estiver instalada (qualquer falha de importação)."""
+    global _pdfium
+    if _pdfium is _NAO_CARREGADA:
+        try:
+            import pypdfium2
+        except Exception:  # noqa: BLE001 - qualquer falha de importação = sem visualização
+            pypdfium2 = None
+        _pdfium = pypdfium2
+    return _pdfium
 
 LIMITE_CACHE = 24
 LIMITE_TEXTO = 20_000
@@ -31,7 +43,7 @@ MENSAGEM_SEM_BIBLIOTECA = ("A visualização precisa do componente opcional pypd
 
 
 def disponivel() -> bool:
-    return _pdfium is not None
+    return _biblioteca() is not None
 
 
 @dataclass(frozen=True)
@@ -68,11 +80,12 @@ def _para_ppm(bitmap) -> tuple[bytes, int, int]:
 
 def gerar(caminho: Path, largura: int, com_texto: bool = True) -> Visualizacao:
     """Renderiza a 1ª página na largura dada (pixels). Roda fora da thread da interface."""
-    if _pdfium is None:
+    pdfium = _biblioteca()
+    if pdfium is None:
         return Visualizacao(erro=MENSAGEM_SEM_BIBLIOTECA)
     documento = None
     try:
-        documento = _pdfium.PdfDocument(str(caminho))
+        documento = pdfium.PdfDocument(str(caminho))
         paginas = len(documento)
         if not paginas:
             return Visualizacao(erro="O PDF não tem páginas.")

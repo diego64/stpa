@@ -41,10 +41,6 @@ class Autocompletar:
                      add="+")
         entrada.bind("<Destroy>", lambda _e: self.fechar(), add="+")
 
-    @property
-    def aberta(self) -> bool:
-        return self._janela is not None
-
     def fechar(self) -> None:
         if self._janela is not None:
             with contextlib.suppress(tk.TclError):

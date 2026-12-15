@@ -95,7 +95,6 @@ COLUNAS: tuple[Coluna, ...] = (
     Coluna("status", "Status", 104),
     Coluna("avisos", "Avisos", 140, 3),
 )
-POR_CHAVE = {c.chave: c for c in COLUNAS}
 
 ICONE_BADGE = {TipoBadge.SUCESSO: "sucesso", TipoBadge.AVISO: "aviso", TipoBadge.ERRO: "erro",
                TipoBadge.INFO: "relogio", TipoBadge.NEUTRO: "info"}
