@@ -262,6 +262,8 @@ class JanelaPrincipal:
         y = max(0, (root.winfo_screenheight() - altura) // 2 - px(24))
         root.geometry(f"{largura}x{altura}+{x}+{y}")
         root.minsize(min(px(TAMANHO_MINIMO[0]), largura), min(px(TAMANHO_MINIMO[1]), altura))
+        if sys.platform == "win32":
+            root.state("zoomed")  # abre sempre maximizada; restaurar volta ao tamanho acima
         root.protocol("WM_DELETE_WINDOW", self._fechar)
 
     def _criar_botao_tema(self, pai: tk.Misc) -> Botao:
@@ -271,10 +273,6 @@ class JanelaPrincipal:
                       icone="sol" if escuro else "lua")
         self._botoes_tema.append(botao)
         return botao
-
-    @property
-    def botao_tema(self) -> Botao:
-        return self._botoes_tema[0]
 
     def _mostrar_banco(self, banco: Banco) -> None:
         self._root.title(TITULO_JANELA)

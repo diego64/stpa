@@ -1,6 +1,6 @@
 ﻿<# =================================================================================================
  *  SPTA | scripts/travar_dependencias.ps1 — regenera o requirements-dev.txt (versões + SHA-256)
- *  Entrada     → extra "dev" do pyproject.toml + requirements-dev.in (setuptools do build)
+ *  Entrada     → extras "dev" e "web" (pywebview) do pyproject.toml + requirements-dev.in
  *  Saída       → requirements-dev.txt universal (Windows/Linux, Python 3.10+), com hash de cada
  *                arquivo; o CI e o build.bat instalam com pip --require-hashes
  *  Atualizar   → .\scripts\travar_dependencias.ps1            (mantém as versões já travadas)
@@ -22,7 +22,8 @@ if (-not (Get-Command uv -ErrorAction SilentlyContinue)) {
     exit 1
 }
 
-$argumentos = @("pip", "compile", "pyproject.toml", "requirements-dev.in", "--extra", "dev",
+$argumentos = @("pip", "compile", "pyproject.toml", "requirements-dev.in",
+                "--extra", "dev", "--extra", "web",
                 "--universal", "--generate-hashes", "--python-version", "3.10",
                 "-o", "requirements-dev.txt")
 if ($Atualizar) {

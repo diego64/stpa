@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Padronização de Arquivos</title>
+<meta name="claude:search" content="Prévia interativa de uma tela de desktop para padronização de arquivos bancários em duas colunas: escolha do banco e layout, área de arrastar e soltar, lista de arquivos, cartões de resumo e botão Processar, com menu lateral completo. Visual claro com menu escuro e destaque verde-limão.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+:root{--bg:#EFEFEA;--card:#F7F7F4;--border:#D9D9D2;--text:#141614;--muted:#6B6F68;--acc:#B6F23A;--soft:#DDF59A;--link:#4E7D0C;--dash:#9A9D95;--side:#0F1211;--sh:#1B1F1D;--st:#E8E8E3;--ss:#8D938B;--shade:#E6E7E1;--ok:#1E9E3A;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1A1C1A;--card:#232623;--border:#363A35;--text:#EDEDE8;--muted:#9EA39A;--soft:#3A4A16;--link:#B6F23A;--dash:#5B6058;--shade:#2C3027}}
+:root[data-theme="dark"]{--bg:#1A1C1A;--card:#232623;--border:#363A35;--text:#EDEDE8;--muted:#9EA39A;--soft:#3A4A16;--link:#B6F23A;--dash:#5B6058;--shade:#2C3027}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+*{box-sizing:border-box}
+body{margin:0;height:100%;background:var(--side);color:var(--text);font:15px Inter,"Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column}
+button{font-family:inherit;color:inherit}
+svg.i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tb{height:58px;display:flex;align-items:center;gap:14px;padding:0 24px;color:#fff;flex:none;border-bottom:1px solid #22262a;font-size:15px}
+.tb b{font-size:18px}.tb s{text-decoration:none;color:#555}.tb span:last-child{margin-left:auto;letter-spacing:18px;color:#bbb}
+.lg{width:40px;height:40px;border-radius:50%;border:4px solid #353a37;border-right-color:var(--acc);border-bottom-color:var(--acc);flex:none}
+.app{display:grid;grid-template-columns:300px 1fr;flex:1;min-height:0}
+aside{padding:16px 12px;display:flex;flex-direction:column;overflow:auto;color:var(--st)}
+.brand{display:flex;align-items:center;gap:14px;padding:6px 10px 14px;color:#fff;font-weight:700;font-size:20px;line-height:1.2}
+.brand .lg{width:62px;height:62px;border-width:5px}
+.sec{color:var(--ss);font-size:12px;font-weight:600;letter-spacing:.06em;padding:14px 14px 6px}
+.nav{display:flex;align-items:center;gap:16px;min-height:42px;padding:0 14px;border:0;border-radius:10px;background:none;font-size:15px;font-weight:500;text-align:left;cursor:pointer;width:100%;color:var(--st)}
+.nav:hover{background:var(--sh)}
+.nav.on{background:var(--acc);color:#0F1211;font-weight:700}
+.user{margin-top:auto;border-top:1px solid #2a2e2b;padding:14px 10px 2px;display:flex;gap:12px;align-items:center;color:#fff;font-weight:700;font-size:15px}
+.user small{display:block;color:var(--ss);font-weight:400;font-size:14px}
+.av{width:40px;height:40px;border-radius:50%;border:2px solid var(--ss);flex:none}
+.wrap{background:var(--bg);border-radius:18px 0 0 0;display:flex;flex-direction:column;min-width:0;min-height:0;overflow:auto}
+main{padding:34px 40px 12px;flex:1}
+.top{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+h1{margin:0;font-size:38px;font-weight:800;letter-spacing:-.02em}
+.sub{margin:4px 0 0;color:var(--muted);font-size:18px;font-weight:600}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border:1px solid var(--border);border-radius:10px;background:var(--card);font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--muted)}
+.btn svg.i{width:18px;height:18px}
+.btn:disabled{opacity:.45;cursor:default}
+.stepper{display:flex;align-items:center;gap:14px;margin:26px 0 28px}
+.st{display:flex;align-items:center;gap:14px;border-radius:30px;background:var(--card);border:1px solid var(--border);padding:3px 30px 3px 3px;font-weight:700;font-size:17px;color:var(--muted)}
+.st i{font-style:normal;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;border:1px solid var(--border);background:var(--bg);font-size:21px}
+.st.on,.st.done{background:var(--acc);border-color:var(--acc);color:#0F1211}
+.st.on i,.st.done i{background:var(--acc);border-color:var(--acc)}
+.st.done{background:var(--soft);border-color:var(--acc)}
+.ln{flex:1;height:1px;background:var(--border);min-width:14px}
+.cols{display:grid;grid-template-columns:1fr 300px;gap:28px;align-items:stretch}
+h2{margin:0 0 14px;font-size:20px;font-weight:700}
+.banks{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.bank{display:flex;align-items:center;gap:12px;min-height:66px;padding:0 16px;background:var(--card);border:1px solid var(--border);border-radius:12px;font:600 15px Inter,sans-serif;text-align:left;cursor:pointer;line-height:1.25}
+.bank:hover{border-color:var(--muted)}
+.bank.on{background:var(--soft);border-color:var(--acc)}
+.bank .ck{width:26px;height:26px;border-radius:50%;background:#141614;color:var(--acc);display:grid;place-items:center;flex:none}
+.bank .ck svg{width:15px;height:15px;stroke-width:3}
+.lays{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0 26px;color:var(--muted);font-size:14px}
+.tag{height:34px;padding:0 16px;border:1px solid var(--border);border-radius:20px;background:var(--card);font-size:14px;display:inline-flex;align-items:center;cursor:pointer}
+.tag.on{background:var(--soft);border-color:var(--acc);font-weight:600}
+.tag.fix{background:var(--shade);border-color:transparent;cursor:default}
+.drop{background:var(--card);border:2px dashed var(--dash);border-radius:14px;min-height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center;padding:18px;transition:.15s}
+.drop.over{background:var(--soft);border-color:var(--acc)}
+.drop>svg.i{width:48px;height:48px;color:var(--link);stroke-width:1.6}
+.drop b{font-size:19px}
+.drop a{color:var(--link);font-weight:600;text-decoration:underline;text-decoration-color:var(--acc);text-decoration-thickness:3px;cursor:pointer}
+.drop small{color:var(--muted);font-size:13px;margin-top:6px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px;align-items:center}
+.acts label{display:flex;gap:8px;align-items:center;font-size:14px;margin-left:8px}
+.acts input{width:17px;height:17px;accent-color:#4E7D0C}
+.nom{color:var(--muted);font-size:13px;margin:8px 4px 0}
+.lh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:22px 0 10px}
+.lh b{font-size:16px}
+.clear{background:none;border:0;font:500 14px Inter,sans-serif;cursor:pointer;display:flex;gap:6px;align-items:center;padding:4px 8px;border-radius:8px}
+.clear:hover{background:var(--card)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.srch{display:flex;align-items:center;gap:8px;flex:1;min-width:160px;height:40px;padding:0 12px;border:1px solid var(--border);border-radius:10px;background:var(--card)}
+.srch input{border:0;outline:0;background:none;flex:1;min-width:0;color:var(--text);font:14px Inter,sans-serif}
+.fr{display:grid;grid-template-columns:24px 1fr 80px 84px 28px;gap:12px;align-items:center;padding:11px 16px;background:var(--card);border:1px solid var(--border);border-radius:10px;margin-bottom:6px;font-size:15px;cursor:pointer}
+.fr.sel{background:var(--soft);border-color:var(--acc)}
+.fr .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fr em{font-style:normal;color:var(--muted);font-size:14px;text-align:right}
+.fr button{background:none;border:0;font-size:20px;cursor:pointer;width:28px}
+.bg{justify-self:end;padding:2px 10px;border-radius:20px;font-size:12px;font-weight:600}
+.bg.s{background:#D9F4DF;color:#14702A}.bg.a{background:#FBEBC2;color:#7A5300}.bg.e{background:#FADADA;color:#9B2323}
+.none{color:var(--muted);text-align:center;padding:16px;font-size:14px}
+.right{display:flex;flex-direction:column;gap:12px}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 18px;display:flex;gap:16px;align-items:center;min-height:98px}
+.kpi>svg.i{width:34px;height:34px;stroke-width:1.5}
+.kpi small{display:block;color:var(--text);font-size:15px;font-weight:600}
+.kpi strong{font-size:34px;font-weight:800;line-height:1.15}
+.dot{width:36px;height:36px;border-radius:50%;background:var(--acc);display:grid;place-items:center;flex:none;color:#0F1211}
+.dot svg{width:20px;height:20px;stroke-width:2.6}
+.pill{display:inline-block;margin-top:6px;padding:6px 14px;border-radius:8px;background:var(--soft);font-size:15px;font-weight:500}
+.pill::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--ok);margin-right:8px}
+.pill.busy::before{background:#E0A100}
+.go{margin-top:auto;min-height:60px;border:0;border-radius:12px;background:var(--acc);color:#0F1211;font:800 20px Inter,sans-serif;cursor:pointer;display:flex;gap:10px;align-items:center;justify-content:center}
+.go:hover{background:#C7FA55}
+.go:disabled{background:var(--shade);color:var(--muted);cursor:default}
+.go svg.i{width:24px;height:24px;stroke-width:2.2}
+.foot{padding:10px 40px;display:flex;justify-content:space-between;color:var(--muted);font-size:14px;gap:12px;flex:none;border-top:1px solid var(--border)}
+.ph{padding:40px 0;color:var(--muted)}.ph h1{color:var(--text)}
+@media(max-width:1000px){.app{grid-template-columns:64px 1fr}.brand span,.nav span,.sec,.user div:last-child,.tb span:nth-child(3),.tb s{display:none}.brand{padding:6px 0 10px}.brand .lg{width:40px;height:40px}.cols{grid-template-columns:1fr}.banks{grid-template-columns:repeat(2,1fr)}main{padding:22px 16px}.foot{padding:10px 16px}h1{font-size:28px}.st b{display:none}.st{padding-right:3px}.go{margin-top:6px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="bank" viewBox="0 0 24 24"><path d="M3 9l9-5 9 5M5 9v9M9.5 9v9M14.5 9v9M19 9v9M3 20h18"/></symbol>
+<symbol id="pdf" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6"/></symbol>
+<symbol id="cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h2M13 14h3"/></symbol>
+<symbol id="eye" viewBox="0 0 24 24"><path d="M2 12c3-5 7-7 10-7s7 2 10 7c-3 5-7 7-10 7S5 17 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="hist" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4M12 8v4l3 2"/></symbol>
+<symbol id="calc" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M12 12h2M8 16h2M12 16h2"/></symbol>
+<symbol id="users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6 6.5-6s6.5 2 6.5 6M16 5a3.500 3.500 0 0 1 0 7M18 14c2.500.7 3.500 2.700 3.500 6"/></symbol>
+<symbol id="chart" viewBox="0 0 24 24"><path d="M3 4v16h18M7 15l4-5 3 3 5-6"/></symbol>
+<symbol id="list" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+<symbol id="grid" viewBox="0 0 24 24"><rect x="3.500" y="3.500" width="7" height="7" rx="1.500"/><rect x="13.500" y="3.500" width="7" height="7" rx="1.500"/><rect x="3.500" y="13.500" width="7" height="7" rx="1.500"/><rect x="13.500" y="13.500" width="7" height="7" rx="1.500"/></symbol>
+<symbol id="gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7.500"/><path d="M12 2v2.500M12 19.500V22M2 12h2.500M19.500 12H22"/></symbol>
+<symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.400-1 1-1 1.700M12 17v.01"/></symbol>
+<symbol id="ref" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.400-5.700M20 4v5h-5"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M20 14.500A8 8 0 0 1 9.500 4 8 8 0 1 0 20 14.500z"/></symbol>
+<symbol id="folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+<symbol id="file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/></symbol>
+<symbol id="doc" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 15.500h6M9 19h3"/></symbol>
+<symbol id="star" viewBox="0 0 24 24"><path d="M12 3l2.800 5.800 6.200.9-4.500 4.400 1.100 6.200L12 17.300 6.400 20.300l1.100-6.200L3 9.700l6.200-.9z"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l5 5"/></symbol>
+<symbol id="filter" viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4-2v-4z"/></symbol>
+<symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol>
+<symbol id="ck" viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7"/></symbol>
+<symbol id="warn" viewBox="0 0 24 24"><path d="M12 3l10 17H2zM12 10v4.500M12 17.200v.3"/></symbol>
+<symbol id="pulse" viewBox="0 0 24 24"><path d="M2 12h5l3-7 4 14 3-7h5"/></symbol>
+<symbol id="trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></symbol>
+<symbol id="up" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 15v5h16v-5"/></symbol>
+</defs></svg>
+<div class="tb"><div class="lg" style="width:34px;height:34px;border-width:3px"></div><b>Padronização de Arquivos</b><s>|</s><span>Sistema de Padronização de Arquivos Bancários</span><span>–□×</span></div>
+<div class="app">
+<aside id="side"></aside>
+<div class="wrap"><main id="view"></main>
+<div class="foot"><span id="msg">Pronto para processar.</span><span>Último processamento: <span id="last">—</span></span></div></div>
+</div>
+<script>
+var $=function(i){return document.getElementById(i)};
+function ic(n){return '<svg class="i"><use href="#'+n+'"/></svg>'}
+var NAV=[["OPERAÇÃO",[["Arquivos bancários","bank"],["Renomear PDF","pdf"],["Agendamento","cal"],["Monitoramento","eye"]]],
+["CONSULTAS",[["Histórico","hist"],["Lançamentos","calc"],["Contas","users"],["Painel","chart"],["Logs","list"]]],
+["SISTEMA",[["Layouts","grid"],["Configurações","gear"],["Ajuda","help"]]]];
+var cur="Arquivos bancários";
+function drawNav(){
+ var h='<div class="brand"><div class="lg"></div><span>Padronização<br>de Arquivos</span></div>';
+ NAV.forEach(function(s){h+='<div class="sec">'+s[0]+'</div>';s[1].forEach(function(n){h+='<button class="nav'+(n[0]==cur?' on':'')+'" data-n="'+n[0]+'" title="'+n[0]+'">'+ic(n[1])+'<span>'+n[0]+'</span></button>'})});
+ h+='<div class="user"><div class="av"></div><div>Operador<small>Financeiro</small></div></div>';$("side").innerHTML=h;
+}
+$("side").onclick=function(e){var b=e.target.closest(".nav");if(!b)return;cur=b.dataset.n;drawNav();cur=="Arquivos bancários"?drawFiles():$("view").innerHTML='<div class="ph"><h1>'+cur+'</h1><p>Esta tela continua no menu. O conteúdo dela entra aqui na versão final.</p></div>'};
+var BANKS=[["Banco do Brasil","001",["CNAB240","CNAB200","TEXTO"]],["Itaú Unibanco","341",["CNAB240","CNAB400","TEXTO"]],["Bradesco","237",["CNAB240","CNAB400"]],["Caixa Econômica Federal","104",["CNAB240","CNAB150"]]];
+var S={bank:0,lay:0,sel:-1,filter:"Todos",q:"",sub:false,step:1,status:"Pronto para processar",busy:false,
+files:[{n:"BB_PAGAMENTOS_20250129.rem",m:12.4,s:"p"},{n:"BB_LIQUIDACAO_20250129.ret",m:4.7,s:"p"},{n:"BB_TED_20250129.cnab",m:18.1,s:"p"}]};
+var LBL={s:"Sucesso",a:"Aviso",e:"Erro"};
+function btn(id,i,t,c){return '<button class="btn'+(c?' '+c:'')+'" id="'+id+'">'+ic(i)+t+'</button>'}
+function drawFiles(){
+ $("view").innerHTML=
+ '<div class="top"><div><h1>Arquivos bancários</h1><p class="sub">Selecione o banco, os arquivos e processe a padronização.</p></div><div style="display:flex;gap:8px;align-self:flex-start">'+btn("re","ref","Reanalisar")+'<button class="btn" id="th">'+ic("moon")+'<span id="tht">Tema escuro</span></button></div></div>'+
+ '<div class="stepper" id="stp"></div><div class="cols"><section>'+
+ '<h2>Selecione o banco</h2><div class="banks" id="banks"></div>'+
+ '<div class="lays"><span class="tag fix" id="cmp"></span>Layouts:<span id="lays" style="display:contents"></span></div>'+
+ '<h2>Selecione os arquivos</h2>'+
+ '<div class="drop" id="drop">'+ic("up")+'<b>Arraste e solte os arquivos aqui</b><span>ou <a id="pick">selecione no seu computador</a></span>'+
+ '<small>Formatos aceitos: .rem, .ret, .cnab, .txt &nbsp;|&nbsp; Tamanho máximo por arquivo: 100 MB</small>'+
+ '<div class="acts">'+btn("bp","folder","Selecionar pasta...")+btn("bf","file","Selecionar arquivo(s)...")+btn("fav","star","Favoritos")+'<label><input type="checkbox" id="sub">Incluir subpastas</label></div></div>'+
+ '<div class="nom">Nomenclatura: Padrão SPTA &nbsp;→&nbsp; 12.2026\\01.12\\882.txt &nbsp;(exemplo)</div>'+
+ '<div class="lh"><b id="cnt"></b><button class="clear" id="clr">'+ic("trash")+'Limpar lista</button></div>'+
+ '<div class="tools"><label class="srch">'+ic("search")+'<input id="q" placeholder="Pesquisar arquivo... (Ctrl+F)"></label>'+btn("flt","filter","Filtros")+btn("det","info","Detalhes")+btn("cp","copy","Copiar seleção")+'</div>'+
+ '<div class="tools" style="margin-top:-2px"><span style="color:var(--muted);font-size:14px">Mostrar:</span><span id="fl" style="display:contents"></span></div>'+
+ '<div id="lista"></div></section>'+
+ '<section class="right"><div class="kpi">'+ic("doc")+'<div><small>Total de arquivos</small><strong id="k1"></strong></div></div>'+
+ '<div class="kpi"><div class="dot">'+ic("ck")+'</div><div><small>Processados com sucesso</small><strong id="k2"></strong></div></div>'+
+ '<div class="kpi">'+ic("warn")+'<div><small>Erros</small><strong id="k3"></strong></div></div>'+
+ '<div class="kpi">'+ic("pulse")+'<div><small>Status</small><span class="pill" id="k4"></span></div></div>'+
+ '<button class="go" id="go">'+ic("play")+'Processar</button></section></div>'+
+ '<input type="file" id="inf" multiple hidden accept=".ret,.rem,.cnab,.txt"><input type="file" id="ind" webkitdirectory hidden>';
+ bind();paint();
+}
+function paint(){
+ var b=BANKS[S.bank],f=S.files;
+ $("banks").innerHTML=BANKS.map(function(x,i){return '<button class="bank'+(i==S.bank?' on':'')+'" data-b="'+i+'">'+(i==S.bank?'<span class="ck">'+ic("ck")+'</span>':ic("bank"))+x[0]+'</button>'}).join("");
+ $("cmp").textContent="COMPE "+b[1];
+ $("lays").innerHTML=b[2].map(function(l,i){return '<button class="tag'+(i==S.lay?' on':'')+'" data-l="'+i+'">'+l+'</button>'}).join("");
+ var st=["Selecionar","Analisar/Validar","Processar"];
+ $("stp").innerHTML=st.map(function(t,i){var c=i+1==S.step?" on":(i+1<S.step?" done":"");return '<div class="st'+c+'"><i>'+(i+1)+'</i><b>'+t+'</b></div>'}).join('<div class="ln"></div>');
+ var ok=f.filter(function(x){return x.s=="s"||x.s=="a"}).length,er=f.filter(function(x){return x.s=="e"}).length;
+ $("k1").textContent=f.length;$("k2").textContent=ok;$("k3").textContent=er;
+ $("k4").textContent=S.status;$("k4").className="pill"+(S.busy?" busy":"");
+ $("go").disabled=!f.length||S.busy;$("det").disabled=S.sel<0;$("cp").disabled=S.sel<0;
+ $("cnt").textContent=f.length+(f.length==1?" arquivo selecionado":" arquivos selecionados");
+ $("fl").innerHTML=["Todos","Sucesso","Avisos","Erros"].map(function(n){return '<button class="tag'+(S.filter==n?' on':'')+'" data-f="'+n+'">'+(S.filter==n?'✓ ':'')+n+'</button>'}).join("");
+ var map={Sucesso:"s",Avisos:"a",Erros:"e"},q=S.q.toLowerCase();
+ var vis=f.map(function(x,i){return[x,i]}).filter(function(p){return(S.filter=="Todos"||p[0].s==map[S.filter])&&p[0].n.toLowerCase().indexOf(q)>-1});
+ $("lista").innerHTML=vis.length?vis.map(function(p){var x=p[0];return '<div class="fr'+(p[1]==S.sel?' sel':'')+'" data-r="'+p[1]+'">'+ic("file")+'<span class="n">'+x.n+'</span><em>'+x.m.toFixed(1).replace(".",",")+' MB</em>'+(LBL[x.s]?'<span class="bg '+x.s+'">'+LBL[x.s]+'</span>':'<span></span>')+'<button data-x="'+p[1]+'" aria-label="Remover">×</button></div>'}).join(""):'<div class="none">'+(f.length?"Nenhum arquivo neste filtro.":"Nenhum arquivo ainda. Arraste arquivos para a área acima.")+'</div>';
+}
+function msg(t){$("msg").textContent=t}
+function add(list){Array.prototype.forEach.call(list,function(f){if(!S.sub&&f.webkitRelativePath&&f.webkitRelativePath.split("/").length>2)return;S.files.push({n:f.name,m:f.size/1048576,s:"p"})});S.status="Pronto para processar";S.step=1;msg(S.files.length+" arquivo(s) na lista. Nada é alterado até clicar em Processar.");paint()}
+function bind(){
+ $("view").onclick=function(e){
+  var t=e.target,x;
+  if(x=t.closest("[data-x]")){S.files.splice(+x.dataset.x,1);S.sel=-1;paint();return}
+  if(x=t.closest("[data-b]")){S.bank=+x.dataset.b;S.lay=0;paint();return}
+  if(x=t.closest("[data-l]")){S.lay=+x.dataset.l;paint();return}
+  if(x=t.closest("[data-f]")){S.filter=x.dataset.f;paint();return}
+  if(x=t.closest("[data-r]")){S.sel=+x.dataset.r;paint();return}
+  if(t.closest("#pick")){$("inf").click();return}
+  x=t.closest("button");if(!x)return;var a=x.id;
+  if(a=="bp")$("ind").click();
+  else if(a=="bf")$("inf").click();
+  else if(a=="fav")msg("Favoritos: nenhuma pasta salva ainda.");
+  else if(a=="flt")msg("Filtros avançados abrem aqui.");
+  else if(a=="det")msg("Detalhes de "+S.files[S.sel].n+".");
+  else if(a=="cp"){try{navigator.clipboard.writeText(S.files[S.sel].n)}catch(_){}msg("Seleção copiada.")}
+  else if(a=="clr"){S.files=[];S.sel=-1;S.status="Aguardando";msg("Lista limpa.");paint()}
+  else if(a=="re"){S.files.forEach(function(f){f.s="p"});S.status="Pronto para processar";S.step=1;msg("Arquivos reanalisados.");paint()}
+  else if(a=="th"){var r=document.documentElement,dk=r.dataset.theme=="dark"||(r.dataset.theme!="light"&&matchMedia("(prefers-color-scheme:dark)").matches);r.dataset.theme=dk?"light":"dark";$("tht").textContent=dk?"Tema escuro":"Tema claro"}
+  else if(a=="go")run();
+ };
+ $("sub").onchange=function(e){S.sub=e.target.checked};
+ $("q").oninput=function(e){S.q=e.target.value;paint()};
+ $("inf").onchange=function(e){add(e.target.files);e.target.value=""};
+ $("ind").onchange=function(e){add(e.target.files);e.target.value=""};
+ var p=$("drop");
+ ["dragenter","dragover"].forEach(function(n){p.addEventListener(n,function(e){e.preventDefault();p.classList.add("over")})});
+ ["dragleave","drop"].forEach(function(n){p.addEventListener(n,function(e){e.preventDefault();p.classList.remove("over")})});
+ p.addEventListener("drop",function(e){add(e.dataTransfer.files)});
+}
+function run(){
+ S.busy=true;S.step=2;S.status="Validando…";msg("Validando layout "+BANKS[S.bank][2][S.lay]+"…");paint();
+ setTimeout(function(){S.step=3;S.status="Processando…";msg("Padronizando arquivos…");paint()},900);
+ setTimeout(function(){
+  S.files.forEach(function(f,i){f.s=(i%5==4)?"e":(i%3==2)?"a":"s"});
+  S.busy=false;S.status="Concluído";msg("Processamento concluído.");
+  var d=new Date();$("last").textContent=d.toLocaleDateString("pt-BR")+" "+d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});paint();
+ },2300);
+}
+drawNav();drawFiles();
+</script>
+</body>
+</html>

@@ -35,7 +35,6 @@ from spta.renomeacao import CAMPOS, DadosPdf, ItemPdf
 # ------------------------------------------------------------------------ entrada
 MOTIVO_NAO_PDF = "não é PDF"
 MOTIVO_INEXISTENTE = "não encontrado"
-MOTIVO_JA_NA_LISTA = "já está na lista"
 
 
 @dataclass

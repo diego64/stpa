@@ -33,6 +33,7 @@ spta_dados/
 htmlcov/
 .claude/settings.local.json
 .claude
+CLAUDE.md
 # variáveis de ambiente e segredos
 .env
 .env.*
@@ -68,3 +69,6 @@ desktop.ini
 .DS_Store
 .vscode/
 .idea/
+
+# saída do tools/compare_ui.py (capturas de tela)
+tools/saida/

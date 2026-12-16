@@ -166,7 +166,6 @@ ESPACO_XXS, ESPACO_XS, ESPACO_SM, ESPACO_MD, ESPACO_LG, ESPACO_XL = 2, 4, 8, 12,
 ESPACO_BLOCO = 20             # entre blocos de uma página (faixa de 16 a 24 px)
 ESPACO_ENTRE_CONTROLES = 6    # botões/campos lado a lado numa mesma barra
 RAIO_PEQUENO, RAIO_MEDIO, RAIO_GRANDE, RAIO_CARTAO = 4, 6, 8, 10
-ALTURA_CONTROLE = 32          # botões, campos, abas
 ESPESSURA_FOCO = 2            # anel de foco visível
 TRACEJADO = (6, 4)            # borda tracejada das zonas de soltar arquivos
 

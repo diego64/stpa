@@ -12,8 +12,8 @@
 #  Auditoria   → pip-audit no requirements-dev.txt; roda também toda segunda-feira
 #  Testes      → pytest com cobertura (mínimo de 60% no Windows) e resumo/anotações das falhas
 #                no próprio PR
-#  Executável  → PyInstaller no Windows + assinatura Authenticode (se houver certificado nos
-#                secrets; nunca em PR) + teste de fumaça; a pasta fica nos artifacts por 14 dias
+#  Executável  → PyInstaller no Windows (SPTA.exe e SPTA-Web.exe) + assinatura Authenticode
+#                (se houver certificado nos secrets; nunca em PR) + teste de fumaça dos dois; a pasta fica nos artifacts por 14 dias
 #  CI OK       → falha se qualquer job falhou ou foi cancelado (pulado conta como ok); a proteção
 #                da main exige só ele, então a matriz pode mudar sem mexer na regra
 #  Obs: também é chamado pelo release.yml (workflow_call), para o release usar o MESMO build.
@@ -107,7 +107,7 @@ jobs:
           cache: pip
           cache-dependency-path: requirements-dev.txt
       - run: python -m pip install --require-hashes -r requirements-dev.txt
-      - run: python -m ruff check src tests scripts --output-format github  # anota erros no PR
+      - run: python -m ruff check src tests scripts tools main_web.py --output-format github
 
   verificacao-rapida:
     name: Verificação rápida (Python 3.10)
@@ -293,6 +293,16 @@ jobs:
           if ($p.ExitCode -ne 0) { throw "SPTA.exe terminou com código $($p.ExitCode)" }
           $mb = (Get-ChildItem dist\SPTA -Recurse -File | Measure-Object Length -Sum).Sum / 1MB
           "SPTA OK (pasta dist\SPTA: $([math]::Round($mb, 1)) MB)" >> $env:GITHUB_STEP_SUMMARY
+
+      # Interface web: abre a janela, confere fontes locais, menu e que nada veio da internet
+      - name: Teste de fumaça (SPTA-Web.exe)
+        shell: pwsh
+        run: |
+          $relatorio = Join-Path $env:RUNNER_TEMP 'autoteste-web.json'
+          $p = Start-Process -FilePath dist\SPTA\SPTA-Web.exe -ArgumentList '--autoteste', "`"$relatorio`"" -Wait -PassThru
+          if (Test-Path $relatorio) { Get-Content $relatorio }
+          if ($p.ExitCode -ne 0) { throw "SPTA-Web.exe terminou com código $($p.ExitCode)" }
+          "SPTA-Web OK (interface web offline)" >> $env:GITHUB_STEP_SUMMARY
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:

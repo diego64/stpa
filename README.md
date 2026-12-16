@@ -4,7 +4,7 @@
 
 # SPTA | Sistema de Padronização e Transformação de Arquivos
 
-Aplicativo desktop para Windows (Python + Tkinter, sem dependências externas) que **organiza
+Aplicativo desktop para Windows (Python + Tkinter; a interface nova usa pywebview) que **organiza
 extratos bancários** recebidos em arquivos `.RET` numa estrutura de pastas única, previsível e
 auditável. Também renomeia PDFs de medição no padrão da empresa.
 
@@ -54,6 +54,46 @@ Pela linha de comando (sem `--executar`, só simula):
 
 ```
 SPTA.exe --cli "D:\Extratos" [--banco bb] [--subpastas] [--executar] [--json] | Out-String
+```
+
+## Como rodar
+
+| Interface | Do código-fonte | Do executável |
+|-----------|-----------------|---------------|
+| Atual (Tkinter) | `python -m spta` | `SPTA.exe` |
+| Nova (web) | `python main_web.py` | `SPTA-Web.exe` |
+
+No código-fonte, instale antes as dependências travadas (inclui o pywebview):
+
+```
+python -m pip install --require-hashes -r requirements-dev.txt
+python -m pip install --no-deps --no-build-isolation -e .
+```
+
+A interface nova funciona **sem internet** (fontes e ícones dentro de `ui/`). Ela usa o WebView2,
+que já vem no Windows 10 e 11; numa máquina sem ele, instale o *WebView2 Runtime* (há instalador
+offline da Microsoft).
+
+As duas interfaces têm as mesmas 12 telas e usam o mesmo banco local (histórico, contas, regras,
+monitores e preferências). Ambas abrem maximizadas. O `SPTA-Web.exe` também aceita a linha de
+comando do `SPTA.exe` (`--cli`, `--resumo`...); por isso a tarefa agendada funciona com qualquer
+um dos dois.
+
+## Gerar o executável
+
+```
+build.bat
+```
+
+Instala as dependências (com hash), roda os testes e gera `dist\SPTA\` com `SPTA.exe`,
+`SPTA-Web.exe` e a pasta `_internal` (bibliotecas e a `ui/`). Sem os testes:
+`python -m PyInstaller --clean --noconfirm SPTA.spec`. Copie a pasta **inteira** para instalar.
+
+Para conferir a interface nova no executável (fontes locais, menu, nenhum acesso à internet e
+as 12 telas abrindo sem erro):
+
+```
+SPTA-Web.exe --autoteste relatorio.json     # código de saída 0 = tudo certo
 ```
 
 ## Documentação
