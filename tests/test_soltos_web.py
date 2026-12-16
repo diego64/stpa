@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 import json
+import sys
 
 from spta import soltos_web
 from spta.ponte_web import ao_soltar, caminhos_do_drop
@@ -62,8 +63,10 @@ def test_pasta_respeita_incluir_subpastas(tmp_path):
 
 def test_repetidos_e_inexistentes(tmp_path):
     arquivo = _arquivo(tmp_path, "a.ret")
+    # No Windows o caminho ignora maiúsculas; no Linux, não (os.path.normcase).
+    repetido = str(arquivo).upper() if sys.platform == "win32" else str(arquivo)
     soltos = soltos_web.classificar([arquivo, tmp_path / "sumiu.ret"],
-                                    ja_na_lista=[str(arquivo).upper()])
+                                    ja_na_lista=[repetido])
     assert soltos.aceitos == []
     assert {r["motivo"] for r in soltos.recusados} == {soltos_web.MOTIVO_REPETIDO,
                                                        soltos_web.MOTIVO_INEXISTENTE}
